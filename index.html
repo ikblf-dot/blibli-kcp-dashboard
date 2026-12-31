@@ -35,6 +35,8 @@
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- html2canvas for PNG Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
@@ -46,9 +48,7 @@
         .drag-active { border-color: #0095DA !important; background-color: rgba(0, 149, 218, 0.08) !important; }
 
         /* Mobile Preview Frame */
-        body.mobile-view {
-            background-color: #0f172a;
-        }
+        body.mobile-view { background-color: #0f172a; }
         body.mobile-view #app-shell {
             max-width: 430px;
             margin: 0 auto;
@@ -58,24 +58,14 @@
             border-right: 1px solid #334155;
             overflow-x: hidden;
         }
-        body.mobile-view main {
-            padding: 1rem !important;
-        }
-        body.mobile-view .resp-grid-kpi {
-            grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
-        }
-        body.mobile-view .resp-grid-charts {
-            grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
-        }
-        body.mobile-view .resp-grid-tables {
-            grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
-        }
+        body.mobile-view main { padding: 1rem !important; }
+        body.mobile-view .resp-grid-kpi,
+        body.mobile-view .resp-grid-charts,
+        body.mobile-view .resp-grid-tables { grid-template-columns: repeat(1, minmax(0, 1fr)) !important; }
         body.mobile-view .resp-col-span-2,
         body.mobile-view .resp-col-span-3,
         body.mobile-view .resp-col-span-7,
-        body.mobile-view .resp-col-span-5 {
-            grid-column: span 1 / span 1 !important;
-        }
+        body.mobile-view .resp-col-span-5 { grid-column: span 1 / span 1 !important; }
     </style>
 </head>
 <body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans antialiased transition-colors duration-200 min-h-screen">
@@ -100,6 +90,12 @@
                 </div>
 
                 <div class="flex items-center gap-2 flex-wrap">
+                    <!-- Download Summary PNG Button -->
+                    <button id="btn-download-png" onclick="downloadSummaryPNG()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white shadow-md shadow-emerald-900/30 transition cursor-pointer">
+                        <i data-lucide="image-down" class="w-3.5 h-3.5"></i>
+                        <span>Download PNG</span>
+                    </button>
+
                     <!-- Load Sample Data Button -->
                     <button id="btn-sample" onclick="loadSampleData()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white border border-slate-700 transition cursor-pointer">
                         <i data-lucide="database" class="w-3.5 h-3.5 text-blibli"></i>
@@ -173,13 +169,11 @@
                     </div>
                 </div>
                 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
-                    <!-- Total Target Toko -->
                     <div class="bg-amber-50/70 dark:bg-slate-800/80 border border-amber-200 dark:border-amber-700/50 rounded-xl p-3">
                         <label class="block text-[11px] font-semibold text-amber-800 dark:text-amber-400 uppercase mb-1">Total Target Toko (Rp)</label>
                         <input type="number" id="input-target-toko" value="400000000" step="1000000" onchange="recalculateAll()" oninput="recalculateAll()"
                             class="w-full bg-white dark:bg-slate-900 border border-amber-300 dark:border-amber-600/50 rounded-lg px-2.5 py-1.5 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blibli">
                     </div>
-                    <!-- Hari Berjalan (Auto) -->
                     <div class="bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl p-3">
                         <div class="flex items-center justify-between mb-1">
                             <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase">Hari Berjalan</label>
@@ -189,7 +183,6 @@
                             class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-1.5 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blibli">
                         <p id="auto-hari-note" class="text-[10px] text-slate-400 dark:text-slate-500 mt-1 truncate">Auto dari data</p>
                     </div>
-                    <!-- Sisa Hari Berjalan (Auto) -->
                     <div class="bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl p-3">
                         <div class="flex items-center justify-between mb-1">
                             <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase">Sisa Hari</label>
@@ -199,13 +192,11 @@
                             class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-1.5 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blibli">
                         <p id="auto-sisa-note" class="text-[10px] text-slate-400 dark:text-slate-500 mt-1 truncate">Sisa akhir bulan</p>
                     </div>
-                    <!-- Total FL -->
                     <div class="bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl p-3">
                         <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase mb-1">Total FL (Salesman)</label>
                         <input type="number" id="input-total-fl" value="4" min="1" onchange="recalculateAll()" oninput="recalculateAll()"
                             class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-1.5 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blibli">
                     </div>
-                    <!-- Target per FL (Read-only auto) -->
                     <div class="col-span-2 sm:col-span-1 bg-blibli/10 dark:bg-blibli/20 border border-blibli/30 rounded-xl p-3 flex flex-col justify-between">
                         <span class="block text-[11px] font-semibold text-blibli uppercase mb-1">Target per FL (Auto)</span>
                         <div class="text-sm sm:text-base font-extrabold text-blibliDark dark:text-sky-300 truncate" id="display-target-fl">Rp 100.000.000</div>
@@ -252,7 +243,6 @@
 
             <!-- 4 KPI Cards Row -->
             <section class="resp-grid-kpi grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-                <!-- KPI 1: Actual Net Sales -->
                 <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 dark:border-slate-800 border-l-4 border-l-blibli flex flex-col justify-between">
                     <div class="flex items-center justify-between mb-2">
                         <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Actual Net Sales</p>
@@ -265,7 +255,6 @@
                     </div>
                 </div>
 
-                <!-- KPI 2: Estimasi Akhir Bulan -->
                 <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 dark:border-slate-800 border-l-4 border-l-teal-500 flex flex-col justify-between">
                     <div class="flex items-center justify-between mb-2">
                         <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Estimasi Akhir Bulan</p>
@@ -278,7 +267,6 @@
                     </div>
                 </div>
 
-                <!-- KPI 3: Total Unit, Struk & ABS -->
                 <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 dark:border-slate-800 border-l-4 border-l-indigo-500 flex flex-col justify-between">
                     <div class="flex items-center justify-between mb-2">
                         <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Total Unit & Transaksi</p>
@@ -294,7 +282,6 @@
                     </div>
                 </div>
 
-                <!-- KPI 4: Attach Rate Actual -->
                 <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 dark:border-slate-800 border-l-4 border-l-rose-500">
                     <div class="flex items-center justify-between mb-2.5">
                         <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Attach Rate (Basis <span id="kpi-hp-basis">0</span> HP)</p>
@@ -334,7 +321,6 @@
 
             <!-- Charts Row -->
             <section class="resp-grid-charts grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
-                <!-- Chart 1: Target vs Actual per Brand -->
                 <div class="resp-col-span-2 bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 dark:border-slate-800 lg:col-span-2">
                     <div class="flex items-center justify-between mb-3">
                         <h3 class="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2">
@@ -342,12 +328,8 @@
                         </h3>
                         <span class="text-[11px] text-slate-400">dalam Juta Rupiah</span>
                     </div>
-                    <div class="relative h-[270px] w-full">
-                        <canvas id="chart-brand"></canvas>
-                    </div>
+                    <div class="relative h-[270px] w-full"><canvas id="chart-brand"></canvas></div>
                 </div>
-
-                <!-- Chart 2: Tren Penjualan Harian -->
                 <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 dark:border-slate-800">
                     <div class="flex items-center justify-between mb-3">
                         <h3 class="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2">
@@ -355,12 +337,8 @@
                         </h3>
                         <span class="text-[11px] text-slate-400">Net Sales</span>
                     </div>
-                    <div class="relative h-[270px] w-full">
-                        <canvas id="chart-daily"></canvas>
-                    </div>
+                    <div class="relative h-[270px] w-full"><canvas id="chart-daily"></canvas></div>
                 </div>
-
-                <!-- Chart 3: Target vs Actual vs Estimasi per FL -->
                 <div class="resp-col-span-3 bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 dark:border-slate-800 lg:col-span-3">
                     <div class="flex items-center justify-between mb-3">
                         <h3 class="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2">
@@ -368,15 +346,12 @@
                         </h3>
                         <span class="text-[11px] text-slate-400">Perbandingan performa salesman</span>
                     </div>
-                    <div class="relative h-[270px] w-full">
-                        <canvas id="chart-fl"></canvas>
-                    </div>
+                    <div class="relative h-[270px] w-full"><canvas id="chart-fl"></canvas></div>
                 </div>
             </section>
 
-            <!-- Tables Row: Brand Target & Add-On Breakdown -->
+            <!-- Tables Row -->
             <section class="resp-grid-tables grid grid-cols-1 xl:grid-cols-12 gap-6">
-                <!-- Table 1: Target & Pencapaian per Brand -->
                 <div class="resp-col-span-7 xl:col-span-7 bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
                     <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
                         <div>
@@ -404,7 +379,6 @@
                     </div>
                 </div>
 
-                <!-- Table 2: Breakdown Add-On & Attach Rate -->
                 <div class="resp-col-span-5 xl:col-span-5 bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col">
                     <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800">
                         <h3 class="text-sm font-bold text-slate-800 dark:text-white">Breakdown Add-On & Attach Rate</h3>
@@ -487,6 +461,86 @@
             Dashboard Interaktif Blibli Store - Karawang Central Plaza • Pemrosesan data 100% lokal di browser (aman & privat).
         </footer>
 
+    </div>
+
+    <!-- Offscreen Poster Card for PNG Export (Clean Inline Styles for html2canvas) -->
+    <div id="png-poster-card" style="
+        position: fixed; left: -9999px; top: 0; width: 760px;
+        background: #f8fafc; color: #0f172a; padding: 28px;
+        font-family: 'Inter', Arial, sans-serif; border-radius: 24px;
+    ">
+        <!-- Header -->
+        <div style="background: #0f172a; color: #ffffff; padding: 22px 24px; border-radius: 18px; border-bottom: 4px solid #0095da; margin-bottom: 18px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;">
+                <div>
+                    <div style="font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #38bdf8; font-weight: 700;">Blibli Store • Karawang Central Plaza</div>
+                    <div style="font-size: 24px; font-weight: 800; margin-top: 4px;">Ringkasan Pencapaian Toko & FL</div>
+                </div>
+                <div style="text-align: right;">
+                    <div id="poster-period" style="background: rgba(0,149,218,0.22); color: #7dd3fc; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;">Periode</div>
+                    <div id="poster-days" style="font-size: 11px; color: #cbd5e1; margin-top: 6px;">Hari jalan • Sisa hari</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Store KPI Summary -->
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px;">
+            <div style="background: #ffffff; border: 1px solid #e2e8f0; border-left: 5px solid #0095da; border-radius: 14px; padding: 14px 16px;">
+                <div style="font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase;">Actual Net Sales</div>
+                <div id="poster-actual" style="font-size: 22px; font-weight: 800; color: #0f172a; margin-top: 4px;">Rp 0</div>
+                <div id="poster-target-sub" style="font-size: 11px; color: #475569; margin-top: 4px;">Target: Rp 0</div>
+            </div>
+            <div style="background: #ffffff; border: 1px solid #e2e8f0; border-left: 5px solid #16a34a; border-radius: 14px; padding: 14px 16px;">
+                <div style="font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase;">Pencapaian Toko</div>
+                <div id="poster-ach" style="font-size: 22px; font-weight: 800; color: #15803d; margin-top: 4px;">0,0%</div>
+                <div id="poster-gap" style="font-size: 11px; color: #475569; margin-top: 4px;">Gap: Rp 0</div>
+            </div>
+            <div style="background: #ffffff; border: 1px solid #e2e8f0; border-left: 5px solid #0d9488; border-radius: 14px; padding: 14px 16px;">
+                <div style="font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase;">Estimasi Akhir Bulan</div>
+                <div id="poster-est" style="font-size: 22px; font-weight: 800; color: #0f766e; margin-top: 4px;">Rp 0</div>
+                <div id="poster-est-sub" style="font-size: 11px; color: #475569; margin-top: 4px;">Est. Ach 0,0%</div>
+            </div>
+        </div>
+
+        <!-- Attach Rate Strip -->
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px;">
+            <div style="background: #fff1f2; border: 1px solid #fecdd3; border-radius: 12px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <div style="font-size: 11px; font-weight: 700; color: #be123c;">Insurance</div>
+                    <div id="poster-qty-ins" style="font-size: 11px; color: #881337;">0 unit</div>
+                </div>
+                <div id="poster-ar-ins" style="font-size: 18px; font-weight: 800; color: #e11d48;">0,0%</div>
+            </div>
+            <div style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 12px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <div style="font-size: 11px; font-weight: 700; color: #047857;">Screen</div>
+                    <div id="poster-qty-scrn" style="font-size: 11px; color: #064e3b;">0 unit</div>
+                </div>
+                <div id="poster-ar-scrn" style="font-size: 18px; font-weight: 800; color: #059669;">0,0%</div>
+            </div>
+            <div style="background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 12px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <div style="font-size: 11px; font-weight: 700; color: #4338ca;">Provider</div>
+                    <div id="poster-qty-prov" style="font-size: 11px; color: #312e81;">0 unit</div>
+                </div>
+                <div id="poster-ar-prov" style="font-size: 18px; font-weight: 800; color: #4f46e5;">0,0%</div>
+            </div>
+        </div>
+
+        <!-- FL Section -->
+        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 16px 18px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <div style="font-size: 15px; font-weight: 800; color: #0f172a;">Peringkat & Pencapaian FL</div>
+                <div id="poster-fl-meta" style="font-size: 11px; font-weight: 600; color: #64748b;">Target/FL: Rp 0</div>
+            </div>
+            <div id="poster-fl-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
+        </div>
+
+        <!-- Footer -->
+        <div style="margin-top: 14px; display: flex; justify-content: space-between; font-size: 11px; color: #64748b; padding: 0 4px;">
+            <span id="poster-generated">Dibuat: -</span>
+            <span>Blibli Store KCP Dashboard</span>
+        </div>
     </div>
 
     <script>
@@ -866,9 +920,121 @@
 
             renderBrandTable(targetToko, hariData, totalHariBulan);
             renderAddonTable(qtyHP, qtyIns, netIns, arIns, qtyProv, netProv, arProv, qtyScrn, netScrn, arScrn);
-            renderFLTable(targetFL, hariData, totalHariBulan);
+            const flStats = renderFLTable(targetFL, hariData, totalHariBulan);
             renderTopDevices();
             renderCharts(targetToko, targetFL, hariData, totalHariBulan);
+
+            syncPosterCard({
+                targetToko, targetFL, hariData, sisaHari, actualNet, achPct, gapActual,
+                estAkhirBulan, estAchPct, runRate, qtyIns, arIns, qtyScrn, arScrn, qtyProv, arProv, flStats
+            });
+        }
+
+        function syncPosterCard(ctx) {
+            const dStart = document.getElementById('filter-date-start').value;
+            const dEnd = document.getElementById('filter-date-end').value;
+            const flFilter = document.getElementById('filter-fl').value;
+            const periodLabel = (dStart && dEnd) ? `${dStart} s/d ${dEnd}` : document.getElementById('badge-period').textContent;
+
+            document.getElementById('poster-period').textContent = flFilter ? `${periodLabel} • ${flFilter}` : periodLabel;
+            document.getElementById('poster-days').textContent = `${ctx.hariData} hari berjalan • Sisa ${ctx.sisaHari} hari`;
+
+            document.getElementById('poster-actual').textContent = fmtRp(ctx.actualNet);
+            document.getElementById('poster-target-sub').textContent = `Target: ${fmtRp(ctx.targetToko)}`;
+            document.getElementById('poster-ach').textContent = fmtPct(ctx.achPct);
+            document.getElementById('poster-gap').textContent = `Gap: ${fmtRp(ctx.gapActual)}`;
+            document.getElementById('poster-est').textContent = fmtRp(ctx.estAkhirBulan);
+            document.getElementById('poster-est-sub').textContent = `Est. Ach ${fmtPct(ctx.estAchPct)} • ${fmtRp(ctx.runRate)}/hr`;
+
+            document.getElementById('poster-qty-ins').textContent = `${ctx.qtyIns} unit`;
+            document.getElementById('poster-ar-ins').textContent = fmtPct(ctx.arIns);
+            document.getElementById('poster-qty-scrn').textContent = `${ctx.qtyScrn} unit`;
+            document.getElementById('poster-ar-scrn').textContent = fmtPct(ctx.arScrn);
+            document.getElementById('poster-qty-prov').textContent = `${ctx.qtyProv} unit`;
+            document.getElementById('poster-ar-prov').textContent = fmtPct(ctx.arProv);
+
+            document.getElementById('poster-fl-meta').textContent = `Target/FL: ${fmtRp(ctx.targetFL)} • ${ctx.flStats.length} FL`;
+
+            const listEl = document.getElementById('poster-fl-list');
+            if (!ctx.flStats.length) {
+                listEl.innerHTML = `<div style="text-align:center; padding:18px; color:#64748b; font-size:13px;">Belum ada data FL pada filter saat ini.</div>`;
+            } else {
+                listEl.innerHTML = ctx.flStats.map((f, idx) => {
+                    const barPct = Math.min(100, Math.max(0, f.ach));
+                    const badgeBg = f.ach >= 80 ? '#dcfce7' : (f.ach >= 45 ? '#fef3c7' : '#ffe4e6');
+                    const badgeFg = f.ach >= 80 ? '#15803d' : (f.ach >= 45 ? '#b45309' : '#be123c');
+                    const medal = idx === 0 ? '#fef08a' : (idx === 1 ? '#e2e8f0' : (idx === 2 ? '#fed7aa' : '#e0f2fe'));
+                    const sisaLabel = f.gap >= 0 ? `Lebih ${fmtRp(f.gap)}` : `Kurang ${fmtRp(Math.abs(f.gap))}`;
+                    const sisaColor = f.gap >= 0 ? '#15803d' : '#b45309';
+                    return `
+                        <div style="border: 1px solid #e2e8f0; border-radius: 12px; padding: 11px 14px; background: #f8fafc;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px;">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <span style="width: 26px; height: 26px; border-radius: 8px; background: ${medal}; color: #0f172a; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center;">#${idx + 1}</span>
+                                    <div>
+                                        <div style="font-size: 14px; font-weight: 800; color: #0f172a;">${f.name}</div>
+                                        <div style="font-size: 11px; color: #64748b;">Actual ${fmtRp(f.net)} / Target ${fmtRp(f.target)}</div>
+                                        <div style="font-size: 11px; font-weight: 700; color: ${sisaColor}; margin-top: 2px;">${sisaLabel}</div>
+                                    </div>
+                                </div>
+                                <div style="text-align: right;">
+                                    <span style="background: ${badgeBg}; color: ${badgeFg}; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800;">Ach ${fmtPct(f.ach)}</span>
+                                    <div style="font-size: 10px; color: #0f766e; font-weight: 700; margin-top: 3px;">Est: ${fmtRp(f.est)}</div>
+                                </div>
+                            </div>
+                            <div style="width: 100%; height: 7px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 6px;">
+                                <div style="width: ${barPct}%; height: 100%; background: #0095da; border-radius: 999px;"></div>
+                            </div>
+                            <div style="display: flex; gap: 14px; font-size: 11px; color: #475569; font-weight: 600;">
+                                <span>HP: <strong style="color:#0f172a;">${f.hp}</strong></span>
+                                <span>AR INS: <strong style="color:#e11d48;">${fmtPct(f.arIns)}</strong> (${f.ins})</span>
+                                <span>AR SCRN: <strong style="color:#059669;">${fmtPct(f.arScrn)}</strong> (${f.scrn})</span>
+                                <span>AR PROV: <strong style="color:#4f46e5;">${fmtPct(f.arProv)}</strong> (${f.prov})</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const nowStr = new Date().toLocaleString('id-ID', {
+                day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+            });
+            document.getElementById('poster-generated').textContent = `Dibuat: ${nowStr}`;
+        }
+
+        async function downloadSummaryPNG() {
+            const btn = document.getElementById('btn-download-png');
+            if (typeof html2canvas === 'undefined') {
+                showToast('Library html2canvas belum termuat. Cek koneksi internet.', 'error');
+                return;
+            }
+            const originalHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span>Membuat PNG...</span>';
+
+            try {
+                recalculateAll();
+                const card = document.getElementById('png-poster-card');
+                const canvas = await html2canvas(card, {
+                    scale: 2,
+                    backgroundColor: '#f8fafc',
+                    useCORS: true
+                });
+
+                const dateStamp = new Date().toISOString().slice(0, 10);
+                const link = document.createElement('a');
+                link.download = `ringkasan-blibli-kcp-${dateStamp}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                showToast('Gambar ringkasan Toko & FL berhasil diunduh!', 'success');
+            } catch (err) {
+                console.error('Export PNG error:', err);
+                showToast('Gagal membuat gambar PNG.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+                lucide.createIcons();
+            }
         }
 
         function updateKpiArCard(key, actual, qty) {
@@ -996,6 +1162,7 @@
             return Object.values(map).map(f => ({
                 ...f,
                 target: targetFL,
+                gap: f.net - targetFL,
                 ach: targetFL > 0 ? (f.net / targetFL) * 100 : 0,
                 est: (f.net / hariData) * totalHariBulan,
                 estAch: targetFL > 0 ? (((f.net / hariData) * totalHariBulan) / targetFL) * 100 : 0,
@@ -1010,7 +1177,7 @@
             const tbody = document.getElementById('tbody-fl');
             if (!flStats.length) {
                 tbody.innerHTML = `<tr><td colspan="13" class="py-6 text-center text-slate-400">Tidak ada data untuk filter saat ini.</td></tr>`;
-                return;
+                return flStats;
             }
             tbody.innerHTML = flStats.map((f, idx) => `
                 <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
@@ -1031,6 +1198,7 @@
                     <td class="py-3 px-2 text-center font-bold text-slate-700 dark:text-slate-200">${fmtPct(f.arScrn)}</td>
                     <td class="py-3 px-4 text-center font-bold text-slate-700 dark:text-slate-200">${fmtPct(f.arProv)}</td>
                 </tr>`).join('');
+            return flStats;
         }
 
         function renderTopDevices() {
@@ -1096,7 +1264,6 @@
             }
             const colors = getChartColors();
 
-            // 1. Chart Brand
             const brandTargets = TARGET_GROUPS.map(g => ((targetPorsi[g] || 0) / 100 * targetToko) / 1e6);
             const brandActuals = TARGET_GROUPS.map(g => filteredData.filter(r => r.targetGroup === g).reduce((a, r) => a + r.net, 0) / 1e6);
             if (chartBrand) chartBrand.destroy();
@@ -1129,7 +1296,6 @@
                 }
             });
 
-            // 2. Chart Daily Trend
             const dateMap = {};
             filteredData.forEach(r => { if (r.date) dateMap[r.date] = (dateMap[r.date] || 0) + r.net; });
             const sortedDates = Object.keys(dateMap).sort();
@@ -1165,7 +1331,6 @@
                 }
             });
 
-            // 3. Chart FL
             const flStats = getFLStats(targetFL, hariData, totalHariBulan);
             if (chartFL) chartFL.destroy();
             chartFL = new Chart(document.getElementById('chart-fl'), {
