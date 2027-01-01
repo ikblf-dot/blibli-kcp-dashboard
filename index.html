@@ -204,22 +204,17 @@
                 </div>
             </section>
 
-            <!-- Kalender Target Berbobot Januari 2027 + Actual Sales -->
+            <!-- Kalender Target Berbobot Januari 2027 + Actual POS -->
             <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 dark:border-slate-800 space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <h2 class="text-sm sm:text-base font-bold text-slate-800 dark:text-white flex items-center gap-2">
                             <i data-lucide="calendar-days" class="w-4 h-4 text-blibli"></i>
-                            Kalender Target Berbobot & Actual — Januari 2027
+                            Kalender Target Berbobot & Actual POS — Januari 2027
                         </h2>
                         <p class="text-[11px] text-slate-500 dark:text-slate-400">
-                            Bobot Weekday 1,0x • Weekend 1,5x • Libur Nasional (1 & 5 Jan) 1,8x. Klik tanggal untuk input/override Actual manual.
+                            Bobot Weekday 1,0x • Weekend 1,5x • Libur Nasional (1 & 5 Jan) 1,8x. Klik tanggal untuk melihat detail data POS.
                         </p>
-                    </div>
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <button onclick="resetCalendarOverrides()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 transition cursor-pointer">
-                            Reset Override Tanggal
-                        </button>
                     </div>
                 </div>
 
@@ -230,7 +225,7 @@
                         <div id="cal-today-target" class="text-sm font-extrabold text-slate-900 dark:text-white mt-0.5">Rp 0</div>
                     </div>
                     <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
-                        <div class="text-[10px] font-semibold uppercase text-slate-400">Actual Terpetakan Jan</div>
+                        <div class="text-[10px] font-semibold uppercase text-slate-400">Actual POS Jan</div>
                         <div id="cal-total-actual" class="text-sm font-extrabold text-blibli mt-0.5">Rp 0</div>
                     </div>
                     <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
@@ -253,22 +248,10 @@
                     </div>
                 </div>
 
-                <!-- Panel Input Actual per Tanggal Terpilih -->
-                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div class="text-xs">
-                        <span class="font-bold text-slate-800 dark:text-white" id="cal-selected-label">Tanggal terpilih: 2027-01-01</span>
-                        <span class="text-slate-500 dark:text-slate-400 ml-2" id="cal-selected-meta">Target: Rp 0 • Sumber: POS/Sample</span>
-                    </div>
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <input type="number" id="cal-override-input" placeholder="Actual (Rp)" step="1000000"
-                            class="w-44 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blibli">
-                        <button onclick="saveCalendarOverride()" class="px-3 py-1.5 rounded-lg bg-blibli hover:bg-blibliDark text-white text-xs font-semibold transition cursor-pointer">
-                            Simpan Actual
-                        </button>
-                        <button onclick="clearSelectedCalendarOverride()" class="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-xs font-semibold transition cursor-pointer">
-                            Pakai Data POS
-                        </button>
-                    </div>
+                <!-- Info Tanggal Terpilih (Murni Data POS) -->
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span class="font-bold text-slate-800 dark:text-white" id="cal-selected-label">Tanggal terpilih: 2027-01-01</span>
+                    <span class="text-slate-500 dark:text-slate-400" id="cal-selected-meta">Target: Rp 0 • Actual POS: Rp 0</span>
                 </div>
             </section>
 
@@ -624,15 +607,7 @@
 
         // Kalender Januari 2027 (Bobot 1.0x / 1.5x / 1.8x)
         const JAN_2027_HOLIDAYS = new Set(['2027-01-01', '2027-01-05']);
-        const CALENDAR_STORAGE_KEY = 'blibli_kcp_jan2027_overrides_v1';
-        let calendarOverrides = {};
         let selectedCalendarIso = '2027-01-01';
-
-        try {
-            calendarOverrides = JSON.parse(localStorage.getItem(CALENDAR_STORAGE_KEY) || '{}') || {};
-        } catch (e) {
-            calendarOverrides = {};
-        }
 
         let chartBrand = null;
         let chartDaily = null;
@@ -770,7 +745,7 @@
             const posByDate = {};
             filteredData.forEach(r => {
                 if (r.date && r.date.startsWith('2027-01-')) {
-                    posByDate[r.date] = (posByDate[r.date] || 0) + r.net;
+                    posByDate[r.date] = (posByDate[r.date] || 0) + (Number(r.net) || 0);
                 }
             });
 
@@ -787,8 +762,7 @@
             const currentDay = Math.min(31, Math.max(1, hariBerjalan));
 
             schedule.forEach(r => {
-                const hasOverride = Object.prototype.hasOwnProperty.call(calendarOverrides, r.iso);
-                const actual = hasOverride ? Number(calendarOverrides[r.iso]) || 0 : (posByDate[r.iso] || 0);
+                const actual = posByDate[r.iso] || 0;
                 totalJanActual += actual;
                 if (r.day <= currentDay) {
                     cumTargetToCurrent = r.cumTarget;
@@ -820,7 +794,7 @@
                         </div>
                         <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate">T: ${fmtCompact(r.target)}</div>
                         <div class="text-[10px] font-extrabold truncate ${actualColor}">
-                            A: ${fmtCompact(actual)}${hasOverride ? '*' : ''}
+                            A: ${fmtCompact(actual)}
                         </div>
                     </button>
                 `;
@@ -829,8 +803,7 @@
             grid.innerHTML = html;
 
             const todayRow = schedule.find(r => r.iso === selectedCalendarIso) || schedule[0];
-            const todayOverride = Object.prototype.hasOwnProperty.call(calendarOverrides, todayRow.iso);
-            const todayActual = todayOverride ? Number(calendarOverrides[todayRow.iso]) || 0 : (posByDate[todayRow.iso] || 0);
+            const todayActual = posByDate[todayRow.iso] || 0;
             const gap = cumActualToCurrent - cumTargetToCurrent;
 
             document.getElementById('cal-today-target').textContent = fmtRp(schedule[currentDay - 1].target);
@@ -841,45 +814,11 @@
             gapEl.className = `text-sm font-extrabold mt-0.5 ${gap >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
 
             document.getElementById('cal-selected-label').textContent = `Tanggal terpilih: ${todayRow.iso} (${todayRow.label} ${todayRow.weight}x)`;
-            document.getElementById('cal-selected-meta').textContent = `Target: ${fmtRp(todayRow.target)} • Actual: ${fmtRp(todayActual)} (${todayOverride ? 'Manual Override' : 'POS/Sample'})`;
+            document.getElementById('cal-selected-meta').textContent = `Target: ${fmtRp(todayRow.target)} • Actual POS: ${fmtRp(todayActual)}`;
         }
 
         function selectCalendarDate(iso) {
             selectedCalendarIso = iso;
-            const input = document.getElementById('cal-override-input');
-            if (Object.prototype.hasOwnProperty.call(calendarOverrides, iso)) {
-                input.value = calendarOverrides[iso];
-            } else {
-                input.value = '';
-            }
-            recalculateAll();
-        }
-
-        function saveCalendarOverride() {
-            const val = parseFloat(document.getElementById('cal-override-input').value);
-            if (isNaN(val) || val < 0) {
-                showToast('Masukkan angka actual (>= 0) terlebih dahulu.', 'error');
-                return;
-            }
-            calendarOverrides[selectedCalendarIso] = val;
-            localStorage.setItem(CALENDAR_STORAGE_KEY, JSON.stringify(calendarOverrides));
-            showToast(`Actual ${selectedCalendarIso} disimpan (${fmtRp(val)}).`, 'success');
-            recalculateAll();
-        }
-
-        function clearSelectedCalendarOverride() {
-            delete calendarOverrides[selectedCalendarIso];
-            localStorage.setItem(CALENDAR_STORAGE_KEY, JSON.stringify(calendarOverrides));
-            document.getElementById('cal-override-input').value = '';
-            showToast(`Override ${selectedCalendarIso} dihapus, kembali ke data POS.`, 'info');
-            recalculateAll();
-        }
-
-        function resetCalendarOverrides() {
-            calendarOverrides = {};
-            localStorage.removeItem(CALENDAR_STORAGE_KEY);
-            document.getElementById('cal-override-input').value = '';
-            showToast('Semua override tanggal kalender direset.', 'info');
             recalculateAll();
         }
 
