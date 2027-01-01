@@ -4,9 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard Blibli Store - Karawang Central Plaza</title>
+    <meta name="description" content="Dashboard performa penjualan, target dinamis, kalender Januari 2027, estimasi akhir bulan, dan attach rate Blibli Store Karawang Central Plaza.">
+    <meta name="theme-color" content="#0F172A">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -14,7 +16,12 @@
             theme: {
                 extend: {
                     fontFamily: { sans: ['Inter', 'sans-serif'] },
-                    colors: { blibli: '#0095DA', blibliDark: '#0077B3', navy: '#0F172A', navyLight: '#1E293B' }
+                    colors: {
+                        blibli: '#0095DA',
+                        blibliDark: '#0077B3',
+                        navy: '#0F172A',
+                        navyLight: '#1E293B',
+                    }
                 }
             }
         }
@@ -25,411 +32,1070 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        .dark ::-webkit-scrollbar-thumb { background: #475569; }
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type=number] { -moz-appearance: textfield; }
+        .drag-active { border-color: #0095DA !important; background-color: rgba(0, 149, 218, 0.08) !important; }
+
+        /* Mobile Preview Frame */
         body.mobile-view { background-color: #0f172a; }
-        body.mobile-view #app-shell { max-width: 430px; margin: 0 auto; min-height: 100vh; }
-        body.mobile-view .resp-grid-kpi, body.mobile-view .resp-grid-charts, body.mobile-view .resp-grid-tables { grid-template-columns: repeat(1, minmax(0, 1fr)) !important; }
+        body.mobile-view #app-shell {
+            max-width: 430px;
+            margin: 0 auto;
+            min-height: 100vh;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+            border-left: 1px solid #334155;
+            border-right: 1px solid #334155;
+            overflow-x: hidden;
+        }
+        body.mobile-view main { padding: 0.875rem !important; }
+        body.mobile-view .resp-grid-kpi,
+        body.mobile-view .resp-grid-charts,
+        body.mobile-view .resp-grid-tables { grid-template-columns: repeat(1, minmax(0, 1fr)) !important; }
+        body.mobile-view .resp-col-span-2,
+        body.mobile-view .resp-col-span-3,
+        body.mobile-view .resp-col-span-7,
+        body.mobile-view .resp-col-span-5 { grid-column: span 1 / span 1 !important; }
         body.mobile-view #fl-table-wrap { display: none; }
         body.mobile-view #fl-mobile-cards { display: block; }
         #fl-mobile-cards { display: none; }
-        @media (max-width: 640px) { #fl-table-wrap { display: none; } #fl-mobile-cards { display: block; } }
+        @media (max-width: 640px) {
+            #fl-table-wrap { display: none; }
+            #fl-mobile-cards { display: block; }
+        }
     </style>
 </head>
-<body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans antialiased min-h-screen">
-    <div id="app-shell" class="bg-slate-100 dark:bg-slate-950 min-h-screen">
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans antialiased transition-colors duration-200 min-h-screen">
+    <div id="app-shell" class="bg-slate-100 dark:bg-slate-950 min-h-screen transition-all duration-300">
+
         <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
+        <!-- Header -->
         <header class="bg-navy text-white shadow-lg sticky top-0 z-40 border-b-2 border-blibli">
-            <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-2.5">
                 <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-blibli flex items-center justify-center"><i data-lucide="bar-chart-3" class="w-5 h-5 text-white"></i></div>
+                    <div class="w-9 h-9 rounded-xl bg-blibli flex items-center justify-center shadow-md shadow-blibli/30 shrink-0">
+                        <i data-lucide="bar-chart-3" class="w-5 h-5 text-white"></i>
+                    </div>
                     <div>
-                        <h1 class="text-sm sm:text-base font-bold">Blibli Store <span class="text-blibli">KCP</span></h1>
-                        <p class="text-[11px] text-slate-300" id="header-period-sub">Karawang Central Plaza • Belum ada data</p>
+                        <h1 class="text-sm sm:text-base font-bold tracking-tight leading-tight flex items-center gap-1.5">
+                            Blibli Store <span class="text-blibli font-extrabold">KCP</span>
+                        </h1>
+                        <p class="text-[10px] sm:text-xs text-slate-300 font-medium" id="header-period-sub">Karawang Central Plaza • Belum ada data</p>
                     </div>
                 </div>
-                <div class="flex items-center gap-1.5 flex-wrap">
-                    <button onclick="downloadSummaryPNG()" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-xs font-semibold text-white cursor-pointer">PNG</button>
-                    <label class="px-2.5 py-1.5 rounded-lg bg-blibli text-xs font-semibold text-white cursor-pointer">
-                        Upload POS <input type="file" id="file-input" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleFileSelect(event)">
+
+                <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                    <button id="btn-download-png" onclick="downloadSummaryPNG()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition cursor-pointer">
+                        <i data-lucide="image-down" class="w-3.5 h-3.5"></i>
+                        <span>PNG</span>
+                    </button>
+
+                    <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-blibli hover:bg-blibliDark text-xs font-semibold text-white transition cursor-pointer">
+                        <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i>
+                        <span>Upload POS</span>
+                        <input type="file" id="file-input" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleFileSelect(event)">
                     </label>
-                    <button onclick="setViewMode('mobile')" class="px-2 py-1.5 rounded-lg bg-slate-800 text-xs cursor-pointer">HP</button>
-                    <button onclick="setViewMode('desktop')" class="px-2 py-1.5 rounded-lg bg-slate-800 text-xs cursor-pointer">PC</button>
-                    <button onclick="toggleTheme()" class="px-2 py-1.5 rounded-lg bg-slate-800 text-xs cursor-pointer">Tema</button>
+
+                    <div class="inline-flex rounded-lg bg-slate-800 p-0.5 border border-slate-700">
+                        <button id="btn-view-mobile" onclick="setViewMode('mobile')" title="Tampilan HP" class="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer text-slate-300 hover:text-white">
+                            <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button id="btn-view-desktop" onclick="setViewMode('desktop')" title="Tampilan Laptop" class="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer bg-blibli text-white">
+                            <i data-lucide="monitor" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+
+                    <button id="theme-toggle" onclick="toggleTheme()" title="Ganti Tema" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">
+                        <i id="theme-icon-sun" data-lucide="sun" class="w-4 h-4 hidden"></i>
+                        <i id="theme-icon-moon" data-lucide="moon" class="w-4 h-4"></i>
+                    </button>
                 </div>
             </div>
-            <div class="bg-navyLight border-t border-slate-800">
-                <div class="max-w-[1600px] mx-auto px-4 flex gap-1 overflow-x-auto">
-                    <button id="tab-btn-ringkasan" onclick="switchTab('ringkasan')" class="px-4 py-2.5 text-xs font-bold border-b-2 border-blibli text-white cursor-pointer">1. Ringkasan</button>
-                    <button id="tab-btn-grafik" onclick="switchTab('grafik')" class="px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-400 cursor-pointer">2. Grafik & Kalender</button>
-                    <button id="tab-btn-rincian" onclick="switchTab('rincian')" class="px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-400 cursor-pointer">3. Rincian & Target</button>
+
+            <!-- Navigation Tabs -->
+            <div class="bg-navyLight/90 border-t border-slate-800">
+                <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-1 overflow-x-auto">
+                    <button id="tab-btn-ringkasan" onclick="switchTab('ringkasan')" class="tab-btn px-4 py-2.5 text-xs font-bold border-b-2 border-blibli text-white whitespace-nowrap cursor-pointer">
+                        1. Ringkasan
+                    </button>
+                    <button id="tab-btn-grafik" onclick="switchTab('grafik')" class="tab-btn px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-white whitespace-nowrap cursor-pointer">
+                        2. Grafik & Kalender
+                    </button>
+                    <button id="tab-btn-rincian" onclick="switchTab('rincian')" class="tab-btn px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-white whitespace-nowrap cursor-pointer">
+                        3. Rincian & Target
+                    </button>
                 </div>
             </div>
         </header>
 
-        <main class="max-w-[1600px] mx-auto px-4 py-5 space-y-5">
-            <!-- Filter -->
-            <section class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800">
+        <main class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+
+            <!-- Compact Filter Bar (Shared Across Tabs) -->
+            <section class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 shadow-sm border border-slate-200 dark:border-slate-800">
                 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 items-end">
-                    <div><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">FL</label><select id="filter-fl" onchange="applyFilters()" class="w-full bg-slate-50 dark:bg-slate-800 border rounded-lg px-2 py-1.5 text-xs"><option value="">Semua FL</option></select></div>
-                    <div><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Brand</label><select id="filter-brand" onchange="applyFilters()" class="w-full bg-slate-50 dark:bg-slate-800 border rounded-lg px-2 py-1.5 text-xs"><option value="">Semua Brand</option></select></div>
-                    <div><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Kategori</label><select id="filter-category" onchange="applyFilters()" class="w-full bg-slate-50 dark:bg-slate-800 border rounded-lg px-2 py-1.5 text-xs"><option value="">Semua Kategori</option></select></div>
-                    <div><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Dari</label><input type="date" id="filter-date-start" onchange="applyFilters()" class="w-full bg-slate-50 dark:bg-slate-800 border rounded-lg px-2 py-1.5 text-xs"></div>
-                    <div><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Sampai</label><input type="date" id="filter-date-end" onchange="applyFilters()" class="w-full bg-slate-50 dark:bg-slate-800 border rounded-lg px-2 py-1.5 text-xs"></div>
-                    <div><button onclick="resetFilters()" class="w-full px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700 text-xs font-semibold cursor-pointer">Reset</button></div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400 mb-1">Salesman / FL</label>
+                        <select id="filter-fl" onchange="applyFilters()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 text-xs font-medium">
+                            <option value="">Semua FL</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400 mb-1">Brand</label>
+                        <select id="filter-brand" onchange="applyFilters()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 text-xs font-medium">
+                            <option value="">Semua Brand</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400 mb-1">Kategori</label>
+                        <select id="filter-category" onchange="applyFilters()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 text-xs font-medium">
+                            <option value="">Semua Kategori</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400 mb-1">Dari Tanggal</label>
+                        <input type="date" id="filter-date-start" onchange="applyFilters()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 text-xs font-medium">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400 mb-1">Sampai Tanggal</label>
+                        <input type="date" id="filter-date-end" onchange="applyFilters()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 text-xs font-medium">
+                    </div>
+                    <div>
+                        <button onclick="resetFilters()" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-xs font-semibold transition cursor-pointer">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset
+                        </button>
+                    </div>
                 </div>
             </section>
 
-            <!-- Tab 1 -->
+            <!-- TAB 1: RINGKASAN -->
             <div id="tab-panel-ringkasan" class="space-y-5">
+                <!-- 4 KPI Cards -->
                 <section class="resp-grid-kpi grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border-l-4 border-l-blibli">
-                        <p class="text-[11px] font-semibold text-slate-500 uppercase">Actual Net Sales</p>
-                        <div class="text-2xl font-extrabold mt-1" id="kpi-actual">Rp 0</div>
-                        <div class="flex justify-between mt-2 text-xs"><span id="kpi-ach" class="font-bold text-blibli">Ach 0,0%</span><span id="kpi-gap-actual" class="text-slate-500">Gap: Rp 0</span></div>
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-slate-800 border-l-4 border-l-blibli">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase">Actual Net Sales</p>
+                            <i data-lucide="wallet" class="w-4 h-4 text-blibli"></i>
+                        </div>
+                        <div class="text-2xl font-extrabold text-slate-900 dark:text-white" id="kpi-actual">Rp 0</div>
+                        <div class="flex items-center justify-between mt-2.5 text-xs">
+                            <span id="kpi-ach" class="px-2 py-0.5 rounded-full bg-blibli/10 text-blibli font-bold">Ach 0,0%</span>
+                            <span id="kpi-gap-actual" class="text-slate-500 dark:text-slate-400">Gap: Rp 0</span>
+                        </div>
                     </div>
-                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border-l-4 border-l-teal-500">
-                        <p class="text-[11px] font-semibold text-slate-500 uppercase">Estimasi Akhir Bulan</p>
-                        <div class="text-2xl font-extrabold mt-1" id="kpi-est">Rp 0</div>
-                        <div class="flex justify-between mt-2 text-xs"><span id="kpi-est-ach" class="font-bold text-teal-600">Est. Ach 0,0%</span><span id="kpi-runrate" class="text-slate-500">Run-rate: Rp 0/hr</span></div>
+
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-slate-800 border-l-4 border-l-teal-500">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase">Estimasi Akhir Bulan</p>
+                            <i data-lucide="trending-up" class="w-4 h-4 text-teal-500"></i>
+                        </div>
+                        <div class="text-2xl font-extrabold text-slate-900 dark:text-white" id="kpi-est">Rp 0</div>
+                        <div class="flex items-center justify-between mt-2.5 text-xs">
+                            <span id="kpi-est-ach" class="px-2 py-0.5 rounded-full bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300 font-bold">Est. Ach 0,0%</span>
+                            <span id="kpi-runrate" class="text-slate-500 dark:text-slate-400">Run-rate: Rp 0/hr</span>
+                        </div>
                     </div>
-                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border-l-4 border-l-indigo-500">
-                        <p class="text-[11px] font-semibold text-slate-500 uppercase">Total Unit & Transaksi</p>
-                        <div class="text-2xl font-extrabold mt-1"><span id="kpi-qty">0</span> <span class="text-xs font-normal text-slate-500">unit</span></div>
-                        <div class="flex justify-between mt-2 text-xs"><span><strong id="kpi-struk">0</strong> Struk</span><span>ABS: <strong id="kpi-abs">Rp 0</strong></span></div>
+
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-slate-800 border-l-4 border-l-indigo-500">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase">Total Unit & Transaksi</p>
+                            <i data-lucide="shopping-bag" class="w-4 h-4 text-indigo-500"></i>
+                        </div>
+                        <div class="flex items-baseline gap-2">
+                            <span class="text-2xl font-extrabold text-slate-900 dark:text-white" id="kpi-qty">0</span>
+                            <span class="text-xs font-semibold text-slate-500">unit terjual</span>
+                        </div>
+                        <div class="flex items-center justify-between mt-2.5 text-xs">
+                            <span class="text-slate-600 dark:text-slate-300 font-semibold"><span id="kpi-struk">0</span> Struk</span>
+                            <span class="text-slate-500 dark:text-slate-400">ABS: <strong id="kpi-abs" class="text-slate-800 dark:text-white">Rp 0</strong></span>
+                        </div>
                     </div>
-                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border-l-4 border-l-rose-500">
-                        <p class="text-[11px] font-semibold text-slate-500 uppercase mb-2">Attach Rate (<span id="kpi-hp-basis">0</span> HP)</p>
-                        <div class="space-y-1.5 text-xs">
-                            <div><div class="flex justify-between"><span>Insurance <span id="kpi-qty-ins" class="text-slate-400">(0)</span></span><strong id="kpi-ar-ins" class="text-rose-600">0,0%</strong></div><div class="h-1.5 bg-slate-200 rounded-full overflow-hidden"><div id="kpi-bar-ins" class="h-full bg-rose-500" style="width:0%"></div></div></div>
-                            <div><div class="flex justify-between"><span>Screen <span id="kpi-qty-scrn" class="text-slate-400">(0)</span></span><strong id="kpi-ar-scrn" class="text-emerald-600">0,0%</strong></div><div class="h-1.5 bg-slate-200 rounded-full overflow-hidden"><div id="kpi-bar-scrn" class="h-full bg-emerald-500" style="width:0%"></div></div></div>
-                            <div><div class="flex justify-between"><span>Provider <span id="kpi-qty-prov" class="text-slate-400">(0)</span></span><strong id="kpi-ar-prov" class="text-indigo-600">0,0%</strong></div><div class="h-1.5 bg-slate-200 rounded-full overflow-hidden"><div id="kpi-bar-prov" class="h-full bg-indigo-500" style="width:0%"></div></div></div>
+
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-slate-800 border-l-4 border-l-rose-500">
+                        <div class="flex items-center justify-between mb-2">
+                            <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase">Attach Rate (<span id="kpi-hp-basis">0</span> HP)</p>
+                            <i data-lucide="shield-check" class="w-4 h-4 text-rose-500"></i>
+                        </div>
+                        <div class="space-y-1.5">
+                            <div>
+                                <div class="flex justify-between text-[11px] mb-0.5">
+                                    <span class="font-bold">Insurance <span id="kpi-qty-ins" class="font-normal text-slate-400">(0)</span> <span class="text-[9px] font-normal text-slate-400">min. 40%</span></span>
+                                    <span class="font-extrabold text-rose-600 dark:text-rose-400" id="kpi-ar-ins">0,0%</span>
+                                </div>
+                                <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                                    <div id="kpi-bar-ins" class="h-full bg-rose-500 rounded-full" style="width:0%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-[11px] mb-0.5">
+                                    <span class="font-bold">Screen <span id="kpi-qty-scrn" class="font-normal text-slate-400">(0)</span> <span class="text-[9px] font-normal text-slate-400">min. 70%</span></span>
+                                    <span class="font-extrabold text-emerald-600 dark:text-emerald-400" id="kpi-ar-scrn">0,0%</span>
+                                </div>
+                                <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                                    <div id="kpi-bar-scrn" class="h-full bg-emerald-500 rounded-full" style="width:0%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-[11px] mb-0.5">
+                                    <span class="font-bold">Provider <span id="kpi-qty-prov" class="font-normal text-slate-400">(0)</span> <span class="text-[9px] font-normal text-slate-400">min. 25%</span></span>
+                                    <span class="font-extrabold text-indigo-600 dark:text-indigo-400" id="kpi-ar-prov">0,0%</span>
+                                </div>
+                                <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                                    <div id="kpi-bar-prov" class="h-full bg-indigo-500 rounded-full" style="width:0%"></div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </section>
 
-                <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 border">
-                    <div class="flex justify-between items-center mb-3">
-                        <h3 class="text-sm font-bold">Top 5 Product Device by Quantity</h3>
-                        <span id="badge-top-devices-count" class="text-xs font-bold px-2.5 py-1 rounded-full bg-blibli/10 text-blibli">0 Device</span>
+                <!-- Live Traffic Card -->
+                <section id="traffic-card" class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 dark:border-slate-800 space-y-3.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-sm sm:text-base font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                                <i data-lucide="users" class="w-4 h-4 text-blibli"></i>
+                                Traffic Konsumen: Walk-in vs Janjian
+                            </h2>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400">Live dari Google Form • Nama, No WA & Email tidak tampil di dashboard.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span id="traffic-status" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">Menunggu sync</span>
+                            <button type="button" onclick="loadTrafficData(true)" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-blibli hover:bg-blibliDark text-white text-xs font-semibold cursor-pointer">
+                                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Refresh
+                            </button>
+                        </div>
                     </div>
-                    <div id="top-devices-container" class="space-y-2"></div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="rounded-xl p-3.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+                            <div class="text-[11px] font-semibold text-slate-500 uppercase">Walk-in</div>
+                            <div id="val-walkin" class="text-2xl font-extrabold mt-0.5">-</div>
+                            <div id="rev-walkin" class="text-xs font-bold text-blibli mt-1">Rp 0</div>
+                        </div>
+                        <div class="rounded-xl p-3.5 bg-teal-50/70 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800/60">
+                            <div class="text-[11px] font-semibold text-teal-700 dark:text-teal-300 uppercase">Janjian</div>
+                            <div id="val-janjian" class="text-2xl font-extrabold text-teal-800 dark:text-teal-200 mt-0.5">-</div>
+                            <div id="rev-janjian" class="text-xs font-bold text-teal-600 dark:text-teal-400 mt-1">Rp 0</div>
+                        </div>
+                        <div class="rounded-xl p-3.5 bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60">
+                            <div class="text-[11px] font-semibold text-indigo-700 dark:text-indigo-300 uppercase">Total Form Value</div>
+                            <div id="val-total-traffic" class="text-2xl font-extrabold text-indigo-800 dark:text-indigo-200 mt-0.5">-</div>
+                            <div id="rev-total-traffic" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 mt-1">Rp 0</div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                        <div class="rounded-xl border border-slate-200 dark:border-slate-800 p-3 bg-slate-50/60 dark:bg-slate-800/40">
+                            <div class="text-[11px] font-bold uppercase text-slate-500 mb-1.5">Rincian per FL</div>
+                            <div id="traffic-fl-list" class="max-h-44 overflow-y-auto divide-y divide-slate-200/70 dark:divide-slate-700/70 text-xs">
+                                <div class="py-2 text-slate-400">Belum ada data form.</div>
+                            </div>
+                        </div>
+                        <div class="rounded-xl border border-slate-200 dark:border-slate-800 p-3 bg-slate-50/60 dark:bg-slate-800/40">
+                            <div class="text-[11px] font-bold uppercase text-slate-500 mb-1.5">Rincian per Brand</div>
+                            <div id="traffic-brand-list" class="max-h-44 overflow-y-auto divide-y divide-slate-200/70 dark:divide-slate-700/70 text-xs">
+                                <div class="py-2 text-slate-400">Belum ada data brand.</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Top 5 Devices -->
+                <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 dark:border-slate-800">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <h3 class="text-sm font-bold flex items-center gap-2">
+                            <i data-lucide="trophy" class="w-4 h-4 text-amber-500"></i> Top 5 Product Device by Quantity
+                        </h3>
+                        <span id="badge-top-devices-count" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-blibli/10 text-blibli">0 Device</span>
+                    </div>
+                    <div id="top-devices-container" class="space-y-2.5"></div>
                 </section>
             </div>
 
-            <!-- Tab 2 -->
+            <!-- TAB 2: GRAFIK & KALENDER -->
             <div id="tab-panel-grafik" class="space-y-5 hidden">
-                <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 border space-y-3">
-                    <h2 class="text-sm font-bold">Kalender Target Berbobot — Januari 2027</h2>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800"><div class="text-[10px] text-slate-400">Target Hari Ini</div><div id="cal-today-target" class="font-extrabold">Rp 0</div></div>
-                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800"><div class="text-[10px] text-slate-400">Actual POS Jan</div><div id="cal-total-actual" class="font-extrabold text-blibli">Rp 0</div></div>
-                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800"><div class="text-[10px] text-slate-400">Kumulatif Target</div><div id="cal-cum-target" class="font-extrabold">Rp 0</div></div>
-                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800"><div class="text-[10px] text-slate-400">Gap Kalender</div><div id="cal-gap" class="font-extrabold">Rp 0</div></div>
+                <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 dark:border-slate-800 space-y-4">
+                    <div>
+                        <h2 class="text-sm sm:text-base font-bold flex items-center gap-2">
+                            <i data-lucide="calendar-days" class="w-4 h-4 text-blibli"></i>
+                            Kalender Target Berbobot & Actual POS — Januari 2027
+                        </h2>
+                        <p class="text-[11px] text-slate-500">Weekday 1,0x • Weekend 1,5x • Libur Nasional (1 & 5 Jan) 1,8x.</p>
                     </div>
-                    <div class="overflow-x-auto"><div class="min-w-[640px]"><div id="jan-calendar-grid" class="grid grid-cols-7 gap-1.5"></div></div></div>
-                    <div class="text-xs flex justify-between"><span id="cal-selected-label" class="font-bold">2027-01-01</span><span id="cal-selected-meta" class="text-slate-500"></span></div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                            <div class="text-[10px] font-semibold uppercase text-slate-400">Target Hari Ini</div>
+                            <div id="cal-today-target" class="text-sm font-extrabold mt-0.5">Rp 0</div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                            <div class="text-[10px] font-semibold uppercase text-slate-400">Actual POS Jan</div>
+                            <div id="cal-total-actual" class="text-sm font-extrabold text-blibli mt-0.5">Rp 0</div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                            <div class="text-[10px] font-semibold uppercase text-slate-400">Kumulatif Target</div>
+                            <div id="cal-cum-target" class="text-sm font-extrabold mt-0.5">Rp 0</div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                            <div class="text-[10px] font-semibold uppercase text-slate-400">Gap Kalender</div>
+                            <div id="cal-gap" class="text-sm font-extrabold mt-0.5">Rp 0</div>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <div class="min-w-[640px]">
+                            <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold uppercase text-slate-500 mb-1.5">
+                                <div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div class="text-sky-600">Sab</div><div class="text-rose-600">Min</div>
+                            </div>
+                            <div id="jan-calendar-grid" class="grid grid-cols-7 gap-1.5"></div>
+                        </div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span class="font-bold" id="cal-selected-label">Tanggal terpilih: 2027-01-01</span>
+                        <span class="text-slate-500" id="cal-selected-meta">Target: Rp 0 • Actual POS: Rp 0</span>
+                    </div>
                 </section>
-                <section class="resp-grid-charts grid grid-cols-1 lg:grid-cols-3 gap-4">
-                    <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl p-4 border"><h3 id="chart-brand-title" class="text-sm font-bold mb-2">Target vs Actual per Brand (Jt)</h3><div class="h-[260px]"><canvas id="chart-brand"></canvas></div></div>
-                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border"><h3 class="text-sm font-bold mb-2">Tren Harian (Jt)</h3><div class="h-[260px]"><canvas id="chart-daily"></canvas></div></div>
-                    <div class="lg:col-span-3 bg-white dark:bg-slate-900 rounded-2xl p-4 border"><h3 class="text-sm font-bold mb-2">Target vs Actual vs Est per FL (Jt)</h3><div class="h-[260px]"><canvas id="chart-fl"></canvas></div></div>
+
+                <section class="resp-grid-charts grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
+                    <div class="resp-col-span-2 bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 dark:border-slate-800 lg:col-span-2">
+                        <h3 class="text-sm font-bold mb-3" id="chart-brand-title">Target vs Actual per Brand / Kategori (Jt)</h3>
+                        <div class="relative h-[270px] w-full"><canvas id="chart-brand"></canvas></div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 dark:border-slate-800">
+                        <h3 class="text-sm font-bold mb-3">Tren Penjualan Harian (Jt)</h3>
+                        <div class="relative h-[270px] w-full"><canvas id="chart-daily"></canvas></div>
+                    </div>
+                    <div class="resp-col-span-3 bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 dark:border-slate-800 lg:col-span-3">
+                        <h3 class="text-sm font-bold mb-3">Target vs Actual vs Estimasi per FL (Jt)</h3>
+                        <div class="relative h-[270px] w-full"><canvas id="chart-fl"></canvas></div>
+                    </div>
                 </section>
             </div>
 
-            <!-- Tab 3 -->
+            <!-- TAB 3: RINCIAN & TARGET -->
             <div id="tab-panel-rincian" class="space-y-5 hidden">
-                <div id="drop-zone" class="bg-white dark:bg-slate-900 rounded-2xl border-2 border-dashed p-4 flex flex-wrap justify-between items-center gap-2">
-                    <div><h2 id="data-status-title" class="text-sm font-bold">Upload POS</h2><p id="data-status-desc" class="text-xs text-slate-500">Lokal di browser</p></div>
-                    <div class="flex gap-2 text-xs">
-                        <button onclick="loadSampleData()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 cursor-pointer">Sample</button>
+                <div id="drop-zone" class="bg-white dark:bg-slate-900 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="file-spreadsheet" class="w-5 h-5 text-blibli"></i>
+                        <div>
+                            <h2 class="text-sm font-bold" id="data-status-title">Upload file POS (.xlsx / .csv)</h2>
+                            <p class="text-xs text-slate-500" id="data-status-desc">Diproses lokal di browser.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs">
+                        <button onclick="loadSampleData()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-semibold cursor-pointer">Sample Data</button>
                         <span id="badge-rows" class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800">0 baris</span>
-                        <span id="badge-period" class="px-2.5 py-1 rounded-full bg-blibli/10 text-blibli">-</span>
+                        <span id="badge-period" class="px-2.5 py-1 rounded-full bg-blibli/10 text-blibli">Belum ada data</span>
                     </div>
                 </div>
 
-                <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 border">
-                    <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
-                        <div class="p-3 rounded-xl bg-amber-50 dark:bg-slate-800 border"><label class="text-[10px] font-bold uppercase">Target Toko</label><input type="number" id="input-target-toko" value="2200000000" step="1000000" oninput="recalculateAll()" class="w-full mt-1 bg-white dark:bg-slate-900 border rounded px-2 py-1 text-sm font-bold"></div>
-                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border"><label class="text-[10px] font-bold uppercase">Hari Jalan</label><input type="number" id="input-hari-data" value="1" min="1" oninput="recalculateAll()" class="w-full mt-1 bg-white dark:bg-slate-900 border rounded px-2 py-1 text-sm font-bold"></div>
-                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border"><label class="text-[10px] font-bold uppercase">Sisa Hari</label><input type="number" id="input-sisa-hari" value="30" min="0" oninput="recalculateAll()" class="w-full mt-1 bg-white dark:bg-slate-900 border rounded px-2 py-1 text-sm font-bold"></div>
-                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border"><label class="text-[10px] font-bold uppercase">Total FL</label><input type="number" id="input-total-fl" value="4" min="1" oninput="recalculateAll()" class="w-full mt-1 bg-white dark:bg-slate-900 border rounded px-2 py-1 text-sm font-bold"></div>
-                        <div class="p-3 rounded-xl bg-blibli/10 border"><div class="text-[10px] font-bold text-blibli uppercase">Target / FL</div><div id="display-target-fl" class="text-sm font-extrabold mt-1">Rp 550.000.000</div></div>
+                <!-- Target Control -->
+                <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 dark:border-slate-800">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <h2 class="text-sm font-bold uppercase tracking-wider">Panel Kontrol Target Dinamis</h2>
+                        <div class="flex items-center gap-2">
+                            <select id="auto-date-mode" onchange="applyAutoDates(true)" class="bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1 text-[11px] font-semibold">
+                                <option value="unique">Mode Auto: Tanggal Unik Data</option>
+                                <option value="mtd">Mode Auto: Tgl 1 s/d Max Date (MTD)</option>
+                                <option value="today">Mode Auto: Real-time Hari Ini</option>
+                            </select>
+                            <button onclick="applyAutoDates(true)" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold cursor-pointer">Reset Auto</button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                        <div class="bg-amber-50/70 dark:bg-slate-800/80 border border-amber-200 rounded-xl p-3">
+                            <label class="block text-[10px] font-semibold text-amber-800 uppercase mb-1">Total Target Toko</label>
+                            <input type="number" id="input-target-toko" value="2200000000" step="1000000" onchange="recalculateAll()" oninput="recalculateAll()" class="w-full bg-white dark:bg-slate-900 border rounded-lg px-2.5 py-1.5 text-sm font-bold">
+                        </div>
+                        <div class="bg-slate-50 dark:bg-slate-800/80 border rounded-xl p-3">
+                            <div class="flex justify-between mb-1"><label class="text-[10px] font-semibold text-slate-500 uppercase">Hari Berjalan</label><span id="badge-auto-hari" class="text-[9px] font-bold px-1.5 rounded bg-emerald-100 text-emerald-700">AUTO</span></div>
+                            <input type="number" id="input-hari-data" value="1" min="1" onchange="onManualDateEdit()" oninput="onManualDateEdit()" class="w-full bg-white dark:bg-slate-900 border rounded-lg px-2.5 py-1.5 text-sm font-bold">
+                            <p id="auto-hari-note" class="text-[10px] text-slate-400 mt-1 truncate">Auto</p>
+                        </div>
+                        <div class="bg-slate-50 dark:bg-slate-800/80 border rounded-xl p-3">
+                            <div class="flex justify-between mb-1"><label class="text-[10px] font-semibold text-slate-500 uppercase">Sisa Hari</label><span id="badge-auto-sisa" class="text-[9px] font-bold px-1.5 rounded bg-sky-100 text-sky-700">AUTO</span></div>
+                            <input type="number" id="input-sisa-hari" value="30" min="0" onchange="onManualDateEdit()" oninput="onManualDateEdit()" class="w-full bg-white dark:bg-slate-900 border rounded-lg px-2.5 py-1.5 text-sm font-bold">
+                            <p id="auto-sisa-note" class="text-[10px] text-slate-400 mt-1 truncate">Sisa bulan</p>
+                        </div>
+                        <div class="bg-slate-50 dark:bg-slate-800/80 border rounded-xl p-3">
+                            <label class="block text-[10px] font-semibold text-slate-500 uppercase mb-1">Total FL</label>
+                            <input type="number" id="input-total-fl" value="4" min="1" onchange="recalculateAll()" oninput="recalculateAll()" class="w-full bg-white dark:bg-slate-900 border rounded-lg px-2.5 py-1.5 text-sm font-bold">
+                        </div>
+                        <div class="col-span-2 sm:col-span-1 bg-blibli/10 border border-blibli/30 rounded-xl p-3">
+                            <span class="block text-[10px] font-semibold text-blibli uppercase mb-1">Target per FL</span>
+                            <div class="text-sm sm:text-base font-extrabold text-blibliDark dark:text-sky-300 truncate" id="display-target-fl">Rp 550.000.000</div>
+                        </div>
                     </div>
                 </section>
 
+                <!-- Brand & Add-on Tables -->
                 <section class="resp-grid-tables grid grid-cols-1 xl:grid-cols-12 gap-5">
-                    <div class="xl:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border overflow-hidden">
-                        <div class="p-4 border-b flex justify-between items-center">
-                            <div><h3 id="brand-table-title" class="text-sm font-bold">Target & Pencapaian per Brand</h3><p id="brand-table-subtitle" class="text-[11px] text-slate-500">Basis: Target Toko</p></div>
-                            <span id="badge-porsi-total" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700">100%</span>
+                    <div class="resp-col-span-7 xl:col-span-7 bg-white dark:bg-slate-900 rounded-2xl shadow-sm border overflow-hidden">
+                        <div class="p-4 border-b flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h3 class="text-sm font-bold" id="brand-table-title">Target & Pencapaian per Brand</h3>
+                                <p class="text-[11px] text-slate-500" id="brand-table-subtitle">Basis: Target Toko</p>
+                            </div>
+                            <span id="badge-porsi-total" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700">Total Porsi: 100%</span>
                         </div>
                         <div class="overflow-x-auto">
                             <table class="w-full text-xs text-left">
-                                <thead class="bg-slate-50 dark:bg-slate-800 uppercase text-[10px]"><tr><th class="py-2 px-3">Brand</th><th class="text-center">%</th><th class="text-right px-2">Target</th><th class="text-right px-2">Actual</th><th class="text-center">Qty</th><th class="text-center">Ach</th><th class="text-right px-3">Est</th></tr></thead>
-                                <tbody id="tbody-brand" class="divide-y"></tbody>
-                                <tfoot id="tfoot-brand" class="bg-slate-100 dark:bg-slate-800 font-bold"></tfoot>
+                                <thead class="bg-slate-50 dark:bg-slate-800 uppercase text-[10px]">
+                                    <tr>
+                                        <th class="py-2.5 px-3">Brand</th>
+                                        <th class="py-2.5 px-2 text-center">%</th>
+                                        <th class="py-2.5 px-3 text-right">Target</th>
+                                        <th class="py-2.5 px-3 text-right">Actual</th>
+                                        <th class="py-2.5 px-2 text-center">Qty</th>
+                                        <th class="py-2.5 px-2 text-center">Ach</th>
+                                        <th class="py-2.5 px-3 text-right">Est</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-brand" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                                <tfoot id="tfoot-brand" class="bg-slate-100 dark:bg-slate-800 font-extrabold"></tfoot>
                             </table>
                         </div>
                     </div>
-                    <div class="xl:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border overflow-hidden">
+
+                    <div class="resp-col-span-5 xl:col-span-5 bg-white dark:bg-slate-900 rounded-2xl shadow-sm border overflow-hidden flex flex-col">
                         <div class="p-4 border-b"><h3 class="text-sm font-bold">Breakdown Add-On</h3></div>
-                        <table class="w-full text-xs text-left">
-                            <thead class="bg-slate-50 dark:bg-slate-800 uppercase text-[10px]"><tr><th class="py-2 px-3">Kategori</th><th class="text-center">Qty</th><th class="text-right px-2">Net</th><th class="text-center px-3">AR</th></tr></thead>
-                            <tbody id="tbody-addon" class="divide-y"></tbody>
-                        </table>
-                        <div id="addon-highlights" class="p-3 grid grid-cols-3 gap-2 text-xs"></div>
+                        <div class="overflow-x-auto flex-1">
+                            <table class="w-full text-xs text-left">
+                                <thead class="bg-slate-50 dark:bg-slate-800 uppercase text-[10px]">
+                                    <tr>
+                                        <th class="py-2.5 px-3">Kategori</th>
+                                        <th class="py-2.5 px-2 text-center">Qty</th>
+                                        <th class="py-2.5 px-3 text-right">Net</th>
+                                        <th class="py-2.5 px-3 text-center">AR</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-addon" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                            </table>
+                        </div>
+                        <div class="p-3 bg-slate-50 dark:bg-slate-800/50 border-t">
+                            <div class="grid grid-cols-3 gap-2 text-xs" id="addon-highlights"></div>
+                        </div>
                     </div>
                 </section>
 
-                <section class="bg-white dark:bg-slate-900 rounded-2xl border overflow-hidden">
-                    <div class="p-4 border-b"><h3 class="text-sm font-bold">Performa FL</h3></div>
+                <!-- FL Performance: Desktop Table + Mobile Cards -->
+                <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border overflow-hidden">
+                    <div class="p-4 border-b">
+                        <h3 class="text-sm font-bold">Performa FL (Salesman)</h3>
+                    </div>
                     <div id="fl-table-wrap" class="overflow-x-auto">
                         <table class="w-full text-xs text-left">
-                            <thead class="bg-slate-50 dark:bg-slate-800 uppercase text-[10px]"><tr><th class="py-2 px-3">FL</th><th class="text-right px-2">Target</th><th class="text-right px-2">Actual</th><th class="text-center">Ach</th><th class="text-right px-2">Est</th><th class="text-center">HP</th><th class="text-center">INS</th><th class="text-center">SCRN</th><th class="text-center">PROV</th><th class="text-center">AR INS</th><th class="text-center">AR SCRN</th><th class="text-center px-3">AR PROV</th></tr></thead>
-                            <tbody id="tbody-fl" class="divide-y"></tbody>
+                            <thead class="bg-slate-50 dark:bg-slate-800 uppercase text-[10px]">
+                                <tr>
+                                    <th class="py-2.5 px-3">FL</th>
+                                    <th class="py-2.5 px-3 text-right">Target</th>
+                                    <th class="py-2.5 px-3 text-right">Actual</th>
+                                    <th class="py-2.5 px-2 text-center">Ach</th>
+                                    <th class="py-2.5 px-3 text-right">Est</th>
+                                    <th class="py-2.5 px-2 text-center">Est %</th>
+                                    <th class="py-2.5 px-2 text-center">HP</th>
+                                    <th class="py-2.5 px-2 text-center">INS</th>
+                                    <th class="py-2.5 px-2 text-center">SCRN</th>
+                                    <th class="py-2.5 px-2 text-center">PROV</th>
+                                    <th class="py-2.5 px-2 text-center">AR INS</th>
+                                    <th class="py-2.5 px-2 text-center">AR SCRN</th>
+                                    <th class="py-2.5 px-3 text-center">AR PROV</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-fl" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
                         </table>
                     </div>
-                    <div id="fl-mobile-cards" class="p-3 space-y-2"></div>
+                    <div id="fl-mobile-cards" class="p-3 space-y-2.5"></div>
                 </section>
             </div>
         </main>
     </div>
 
-    <div id="png-poster-card" style="position:fixed;left:-9999px;top:0;width:720px;background:#f8fafc;color:#0f172a;padding:24px;font-family:Inter,Arial,sans-serif;">
-        <div id="poster-period" style="font-weight:800;font-size:18px;">Periode</div>
-        <div id="poster-days" style="font-size:12px;color:#64748b;margin-bottom:12px;"></div>
-        <div id="poster-actual" style="font-size:24px;font-weight:800;">Rp 0</div>
-        <div id="poster-target-sub" style="font-size:12px;"></div>
-        <div id="poster-ach" style="font-size:18px;font-weight:800;color:#15803d;">0,0%</div>
-        <div id="poster-gap" style="font-size:12px;"></div>
-        <div id="poster-est" style="font-size:18px;font-weight:800;">Rp 0</div>
-        <div id="poster-est-sub" style="font-size:12px;"></div>
-        <div id="poster-qty-ins"></div><div id="poster-ar-ins"></div>
-        <div id="poster-qty-scrn"></div><div id="poster-ar-scrn"></div>
-        <div id="poster-qty-prov"></div><div id="poster-ar-prov"></div>
-        <div id="poster-fl-meta"></div>
-        <div id="poster-fl-list" style="margin-top:12px;"></div>
-        <div id="poster-generated" style="font-size:11px;color:#64748b;margin-top:12px;"></div>
+    <!-- Offscreen Poster Card for PNG Export -->
+    <div id="png-poster-card" style="position:fixed;left:-9999px;top:0;width:760px;background:#f8fafc;color:#0f172a;padding:28px;font-family:'Inter',Arial,sans-serif;border-radius:24px;">
+        <div style="background:#0f172a;color:#fff;padding:22px 24px;border-radius:18px;border-bottom:4px solid #0095da;margin-bottom:18px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+                <div>
+                    <div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#38bdf8;font-weight:700;">Blibli Store • Karawang Central Plaza</div>
+                    <div style="font-size:24px;font-weight:800;margin-top:4px;">Ringkasan Pencapaian Toko & FL</div>
+                </div>
+                <div style="text-align:right;">
+                    <div id="poster-period" style="background:rgba(0,149,218,.22);color:#7dd3fc;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;">Periode</div>
+                    <div id="poster-days" style="font-size:11px;color:#cbd5e1;margin-top:6px;">Hari jalan • Sisa hari</div>
+                </div>
+            </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px;">
+            <div style="background:#fff;border:1px solid #e2e8f0;border-left:5px solid #0095da;border-radius:14px;padding:14px 16px;">
+                <div style="font-size:11px;font-weight:700;color:#64748b;">ACTUAL NET SALES</div>
+                <div id="poster-actual" style="font-size:22px;font-weight:800;margin-top:4px;">Rp 0</div>
+                <div id="poster-target-sub" style="font-size:11px;color:#475569;margin-top:4px;">Target: Rp 0</div>
+            </div>
+            <div style="background:#fff;border:1px solid #e2e8f0;border-left:5px solid #16a34a;border-radius:14px;padding:14px 16px;">
+                <div style="font-size:11px;font-weight:700;color:#64748b;">PENCAPAIAN TOKO</div>
+                <div id="poster-ach" style="font-size:22px;font-weight:800;color:#15803d;margin-top:4px;">0,0%</div>
+                <div id="poster-gap" style="font-size:11px;color:#475569;margin-top:4px;">Gap: Rp 0</div>
+            </div>
+            <div style="background:#fff;border:1px solid #e2e8f0;border-left:5px solid #0d9488;border-radius:14px;padding:14px 16px;">
+                <div style="font-size:11px;font-weight:700;color:#64748b;">ESTIMASI AKHIR BULAN</div>
+                <div id="poster-est" style="font-size:22px;font-weight:800;color:#0f766e;margin-top:4px;">Rp 0</div>
+                <div id="poster-est-sub" style="font-size:11px;color:#475569;margin-top:4px;">Est. Ach 0,0%</div>
+            </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px;">
+            <div style="background:#fff1f2;border:1px solid #fecdd3;border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;">
+                <div><div style="font-size:11px;font-weight:700;color:#be123c;">Insurance</div><div id="poster-qty-ins" style="font-size:11px;color:#881337;">0 unit</div></div>
+                <div id="poster-ar-ins" style="font-size:18px;font-weight:800;color:#e11d48;">0,0%</div>
+            </div>
+            <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;">
+                <div><div style="font-size:11px;font-weight:700;color:#047857;">Screen</div><div id="poster-qty-scrn" style="font-size:11px;color:#064e3b;">0 unit</div></div>
+                <div id="poster-ar-scrn" style="font-size:18px;font-weight:800;color:#059669;">0,0%</div>
+            </div>
+            <div style="background:#eef2ff;border:1px solid #c7d2fe;border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;">
+                <div><div style="font-size:11px;font-weight:700;color:#4338ca;">Provider</div><div id="poster-qty-prov" style="font-size:11px;color:#312e81;">0 unit</div></div>
+                <div id="poster-ar-prov" style="font-size:18px;font-weight:800;color:#4f46e5;">0,0%</div>
+            </div>
+        </div>
+        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:16px 18px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                <div style="font-size:15px;font-weight:800;">Peringkat & Pencapaian FL</div>
+                <div id="poster-fl-meta" style="font-size:11px;font-weight:600;color:#64748b;">Target/FL: Rp 0</div>
+            </div>
+            <div id="poster-fl-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+        <div style="margin-top:14px;display:flex;justify-content:space-between;font-size:11px;color:#64748b;">
+            <span id="poster-generated">Dibuat: -</span>
+            <span>Blibli Store KCP Dashboard</span>
+        </div>
     </div>
 
     <script>
         if (typeof ChartDataLabels !== 'undefined') Chart.register(ChartDataLabels);
-        let rawData = [], filteredData = [], activeTab = 'ringkasan';
-        const DEFAULT_PORSI = { Acc:1, Apple:64, Huawei:4, Infinix:1, Oppo:3, Samsung:21, Vivo:1, Xiaomi:3, Insurance:1, Provider:1 };
+
+        const TRAFFIC_API_URL = "https://script.google.com/macros/s/AKfycbxagg9ib-bcAc8MW2ICKjHaw0htIrfMMQki5Im0W8uoukWbiicmZyIVkjMYtrFTNvGk/exec";
+
+        let rawData = [];
+        let filteredData = [];
+        let activeTab = 'ringkasan';
+
+        const DEFAULT_PORSI = {
+            'Acc': 1, 'Apple': 64, 'Huawei': 4, 'Infinix': 1, 'Oppo': 3,
+            'Samsung': 21, 'Vivo': 1, 'Xiaomi': 3, 'Insurance': 1, 'Provider': 1
+        };
         let targetPorsi = { ...DEFAULT_PORSI };
         const TARGET_GROUPS = Object.keys(DEFAULT_PORSI);
-        const JAN_2027_HOLIDAYS = new Set(['2027-01-01','2027-01-05']);
-        let selectedCalendarIso = '2027-01-01', chartBrand = null, chartDaily = null, chartFL = null;
+        const JAN_2027_HOLIDAYS = new Set(['2027-01-01', '2027-01-05']);
+        let selectedCalendarIso = '2027-01-01';
+        let chartBrand = null, chartDaily = null, chartFL = null;
 
-        const fmtRp = (n) => (Math.round(n||0)<0?'-':'')+'Rp '+Math.abs(Math.round(n||0)).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');
-        const fmtCompact = (n) => { const a=Math.abs(n||0), s=(n||0)<0?'-':''; return a>=1e9?s+(a/1e9).toFixed(2).replace('.',',')+'M':a>=1e6?s+(a/1e6).toFixed(1).replace('.',',')+'Jt':fmtRp(n); };
-        const fmtPct = (n) => (n||0).toFixed(1).replace('.',',')+'%';
-        const fmtJtShort = (v) => (!v||v<=0)?'':(v>=10?Math.round(v)+'Jt':v.toFixed(1).replace('.',',')+'Jt');
+        const fmtRp = (num) => {
+            const val = Math.round(num || 0);
+            return (val < 0 ? '-' : '') + 'Rp ' + Math.abs(val).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        };
+        const fmtCompact = (num) => {
+            const abs = Math.abs(num || 0), sign = (num || 0) < 0 ? '-' : '';
+            if (abs >= 1e9) return sign + (abs / 1e9).toFixed(2).replace('.', ',') + 'M';
+            if (abs >= 1e6) return sign + (abs / 1e6).toFixed(1).replace('.', ',') + 'Jt';
+            return fmtRp(num);
+        };
+        const fmtPct = (num) => (num || 0).toFixed(1).replace('.', ',') + '%';
+        const fmtJtShort = (val) => (!val || val <= 0) ? '' : (val >= 10 ? Math.round(val) + 'Jt' : val.toFixed(1).replace('.', ',') + 'Jt');
 
-        const isHPGroup = (c) => { const u=(c||'').toUpperCase(); return u.includes('DEVICE')||u.includes('HP')||u.includes('SMARTPHONE'); };
-        const isInsuranceGroup = (c) => (c||'').toUpperCase().includes('INS');
-        const isProviderGroup = (c) => (c||'').toUpperCase().includes('PROV');
-        const isScreenGroup = (c) => { const u=(c||'').toUpperCase(); return u.includes('SCREEN')||u.includes('SCRN')||u.includes('TEMPERED'); };
+        const isHPGroup = (cat) => {
+            const c = (cat || '').toUpperCase();
+            return c.includes('DEVICE / HP') || c.includes('SMARTPHONE') || c === 'HP' || c.endsWith('/ HP');
+        };
+        const isInsuranceGroup = (cat) => (cat || '').toUpperCase().includes('INS');
+        const isProviderGroup = (cat) => (cat || '').toUpperCase().includes('PROV');
+        const isScreenGroup = (cat) => {
+            const c = (cat || '').toUpperCase();
+            return c.includes('SCREEN') || c.includes('SCRN') || c.includes('TEMPERED');
+        };
 
         function getActiveTargetContext() {
-            const targetToko = Math.max(0, parseFloat(document.getElementById('input-target-toko').value)||0);
-            const totalFL = Math.max(1, parseFloat(document.getElementById('input-total-fl').value)||1);
+            const targetToko = Math.max(0, parseFloat(document.getElementById('input-target-toko').value) || 0);
+            const totalFL = Math.max(1, parseFloat(document.getElementById('input-total-fl').value) || 1);
             const targetFL = targetToko / totalFL;
             const selectedFL = document.getElementById('filter-fl').value;
-            return { targetToko, totalFL, targetFL, selectedFL, isSingleFL: Boolean(selectedFL), activeTarget: selectedFL ? targetFL : targetToko };
+            const isSingleFL = Boolean(selectedFL);
+            return {
+                targetToko,
+                totalFL,
+                targetFL,
+                selectedFL,
+                isSingleFL,
+                activeTarget: isSingleFL ? targetFL : targetToko
+            };
         }
 
-        function switchTab(t) {
-            activeTab = t;
-            ['ringkasan','grafik','rincian'].forEach(k => {
-                document.getElementById('tab-panel-'+k).classList.toggle('hidden', k!==t);
-                const b = document.getElementById('tab-btn-'+k);
-                b.className = k===t ? 'px-4 py-2.5 text-xs font-bold border-b-2 border-blibli text-white cursor-pointer' : 'px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-400 cursor-pointer';
+        function switchTab(tab) {
+            activeTab = tab;
+            ['ringkasan', 'grafik', 'rincian'].forEach(t => {
+                document.getElementById(`tab-panel-${t}`).classList.toggle('hidden', t !== tab);
+                const btn = document.getElementById(`tab-btn-${t}`);
+                btn.className = t === tab
+                    ? 'tab-btn px-4 py-2.5 text-xs font-bold border-b-2 border-blibli text-white whitespace-nowrap cursor-pointer'
+                    : 'tab-btn px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-white whitespace-nowrap cursor-pointer';
             });
-            if (t==='grafik') { recalculateAll(); setTimeout(renderCharts, 60); }
+            if (tab === 'grafik') {
+                recalculateAll();
+                setTimeout(() => renderCharts(), 80);
+            }
         }
-        function setViewMode(m) { document.body.classList.toggle('mobile-view', m==='mobile'); if (activeTab==='grafik') setTimeout(renderCharts, 80); }
-        function toggleTheme() { document.documentElement.classList.toggle('dark'); if (activeTab==='grafik') renderCharts(); }
-        function showToast(msg, type='info') {
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const colors = { success: 'bg-emerald-600 text-white', error: 'bg-rose-600 text-white', info: 'bg-navy text-white border border-blibli' };
             const el = document.createElement('div');
-            el.className = `px-4 py-2 rounded-xl text-xs font-semibold text-white ${type==='success'?'bg-emerald-600':'bg-navy border border-blibli'}`;
-            el.textContent = msg; document.getElementById('toast-container').appendChild(el);
-            setTimeout(()=>el.remove(), 2500);
+            el.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold ${colors[type] || colors.info}`;
+            el.textContent = message;
+            container.appendChild(el);
+            setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3200);
+        }
+
+        async function loadTrafficData(notify = false) {
+            const statusEl = document.getElementById('traffic-status');
+            try {
+                statusEl.textContent = 'Syncing...';
+                const res = await fetch(`${TRAFFIC_API_URL}?t=${Date.now()}`, { cache: 'no-store' });
+                const data = await res.json();
+                document.getElementById('val-walkin').innerText = data.walkIn ?? 0;
+                document.getElementById('rev-walkin').innerText = fmtRp(data.walkInValue || 0);
+                document.getElementById('val-janjian').innerText = data.janjian ?? 0;
+                document.getElementById('rev-janjian').innerText = fmtRp(data.janjianValue || 0);
+                document.getElementById('val-total-traffic').innerText = data.total ?? 0;
+                document.getElementById('rev-total-traffic').innerText = fmtRp(data.totalValue || 0);
+
+                const flEntries = Object.entries(data.perFL || {}).sort((a, b) => (b[1].totalValue || 0) - (a[1].totalValue || 0));
+                document.getElementById('traffic-fl-list').innerHTML = flEntries.length
+                    ? flEntries.map(([fl, d]) => `<div class="flex justify-between py-1.5 gap-2"><span class="font-semibold truncate">${fl} <span class="text-slate-400 font-normal">(W:${d.walkIn||0}/J:${d.janjian||0})</span></span><span class="font-bold text-blibli shrink-0">${fmtRp(d.totalValue||0)}</span></div>`).join('')
+                    : `<div class="py-2 text-slate-400">Belum ada data FL.</div>`;
+
+                const brandEntries = Object.entries(data.perBrand || {}).sort((a, b) => (b[1].totalValue || 0) - (a[1].totalValue || 0));
+                document.getElementById('traffic-brand-list').innerHTML = brandEntries.length
+                    ? brandEntries.map(([br, d]) => `<div class="flex justify-between py-1.5 gap-2"><span class="font-semibold truncate">${br} <span class="text-slate-400 font-normal">(W:${d.walkIn||0}/J:${d.janjian||0})</span></span><span class="font-bold text-teal-600 shrink-0">${fmtRp(d.totalValue||0)}</span></div>`).join('')
+                    : `<div class="py-2 text-slate-400">Belum ada data brand.</div>`;
+
+                const jam = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                statusEl.textContent = `Live • ${jam}`;
+                statusEl.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700';
+                if (notify) showToast('Traffic berhasil disinkronkan!', 'success');
+            } catch (err) {
+                console.error(err);
+                statusEl.textContent = 'Gagal sync';
+                statusEl.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700';
+                if (notify) showToast('Gagal sync traffic.', 'error');
+            }
+        }
+
+        function setViewMode(mode) {
+            const isMobile = mode === 'mobile';
+            document.body.classList.toggle('mobile-view', isMobile);
+            document.getElementById('btn-view-mobile').className = isMobile ? 'inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold bg-blibli text-white cursor-pointer' : 'inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold text-slate-300 cursor-pointer';
+            document.getElementById('btn-view-desktop').className = !isMobile ? 'inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold bg-blibli text-white cursor-pointer' : 'inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold text-slate-300 cursor-pointer';
+            if (activeTab === 'grafik') setTimeout(() => renderCharts(), 120);
+        }
+
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+            const isDark = document.documentElement.classList.contains('dark');
+            document.getElementById('theme-icon-sun').classList.toggle('hidden', !isDark);
+            document.getElementById('theme-icon-moon').classList.toggle('hidden', isDark);
+            if (activeTab === 'grafik') renderCharts();
+        }
+
+        function getChartColors() {
+            const isDark = document.documentElement.classList.contains('dark');
+            return { text: isDark ? '#cbd5e1' : '#475569', labelColor: isDark ? '#f1f5f9' : '#1e293b', grid: isDark ? 'rgba(148,163,184,.15)' : 'rgba(148,163,184,.25)', targetBar: isDark ? '#475569' : '#cbd5e1', actualBar: '#0095DA', estBar: '#14b8a6' };
         }
 
         function mapTargetGroup(category, brand) {
-            const c=(category||'').toUpperCase(), b=(brand||'').toUpperCase();
-            if (isInsuranceGroup(c)) return 'Insurance';
-            if (isProviderGroup(c)) return 'Provider';
-            if (c.startsWith('ACC')||['EVOLT','NILLKIN','REDIGO'].includes(b)) return 'Acc';
-            for (const k of ['APPLE','HUAWEI','INFINIX','OPPO','SAMSUNG','VIVO','XIAOMI']) if (b.includes(k)) return k[0]+k.slice(1).toLowerCase();
+            const cat = (category || '').toUpperCase().trim(), br = (brand || '').toUpperCase().trim();
+            if (isInsuranceGroup(cat)) return 'Insurance';
+            if (isProviderGroup(cat)) return 'Provider';
+            if (cat.startsWith('ACC /') || ['EVOLT', 'NILLKIN', 'REDIGO'].includes(br)) return 'Acc';
+            for (const b of ['APPLE','HUAWEI','INFINIX','OPPO','SAMSUNG','VIVO','XIAOMI']) if (br.includes(b)) return b[0] + b.slice(1).toLowerCase();
             return 'Acc';
         }
-        function parseDateStr(v) {
-            if (!v) return '';
-            if (typeof v==='number') return new Date(Math.round((v-25569)*86400*1000)).toISOString().split('T')[0];
-            const m = String(v).trim().match(/^(\d{4}-\d{2}-\d{2})/); return m?m[1]:String(v).slice(0,10);
+
+        function parseDateStr(val) {
+            if (!val) return '';
+            if (typeof val === 'number') return new Date(Math.round((val - 25569) * 86400 * 1000)).toISOString().split('T')[0];
+            const m = String(val).trim().match(/^(\d{4}-\d{2}-\d{2})/);
+            return m ? m[1] : String(val).substring(0, 10);
         }
 
-        function handleFileSelect(e) { if (e.target.files[0]) processFile(e.target.files[0]); }
+        function buildJan2027Schedule(monthlyTarget) {
+            const rows = []; let totalWeight = 0;
+            for (let d = 1; d <= 31; d++) {
+                const iso = `2027-01-${String(d).padStart(2, '0')}`;
+                const dow = new Date(iso + 'T00:00:00').getDay();
+                let type = 'weekday', label = 'Weekday', weight = 1.0;
+                if (JAN_2027_HOLIDAYS.has(iso)) { type = 'holiday'; label = 'Libur'; weight = 1.8; }
+                else if (dow === 0 || dow === 6) { type = 'weekend'; label = 'Weekend'; weight = 1.5; }
+                totalWeight += weight;
+                rows.push({ day: d, iso, dow, type, label, weight });
+            }
+            const unitVal = monthlyTarget / totalWeight; let cumTarget = 0;
+            return rows.map(r => { const target = r.weight * unitVal; cumTarget += target; return { ...r, target, cumTarget }; });
+        }
+
+        function renderCalendarJan2027(monthlyTarget, hariBerjalan) {
+            const grid = document.getElementById('jan-calendar-grid');
+            if (!grid) return;
+            const schedule = buildJan2027Schedule(monthlyTarget);
+            const posByDate = {};
+            filteredData.forEach(r => { if (r.date && r.date.startsWith('2027-01-')) posByDate[r.date] = (posByDate[r.date] || 0) + (Number(r.net) || 0); });
+            let html = Array(4).fill('<div class="h-20 rounded-xl bg-slate-50/50 dark:bg-slate-900/40 border border-dashed"></div>').join('');
+            let totalJanActual = 0, cumTargetToCurrent = 0, cumActualToCurrent = 0;
+            const currentDay = Math.min(31, Math.max(1, hariBerjalan));
+            schedule.forEach(r => {
+                const actual = posByDate[r.iso] || 0; totalJanActual += actual;
+                if (r.day <= currentDay) { cumTargetToCurrent = r.cumTarget; cumActualToCurrent += actual; }
+                const pct = r.target > 0 ? (actual / r.target) * 100 : 0;
+                const isSelected = r.iso === selectedCalendarIso;
+                const badgeStyle = r.type === 'holiday' ? 'bg-rose-100 text-rose-700' : (r.type === 'weekend' ? 'bg-sky-100 text-sky-700' : 'bg-slate-200 text-slate-600');
+                const actualColor = actual === 0 ? 'text-slate-400' : (pct >= 100 ? 'text-emerald-600' : (pct >= 80 ? 'text-amber-600' : 'text-rose-600'));
+                html += `<button type="button" onclick="selectCalendarDate('${r.iso}')" class="text-left h-20 rounded-xl p-1.5 border cursor-pointer flex flex-col justify-between ${isSelected ? 'border-blibli ring-2 ring-blibli/40 bg-blibli/5' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70'}"><div class="flex justify-between"><span class="text-xs font-extrabold">${r.day}</span><span class="text-[9px] font-bold px-1 rounded ${badgeStyle}">${r.label}</span></div><div class="text-[10px] text-slate-500 truncate">T: ${fmtCompact(r.target)}</div><div class="text-[10px] font-extrabold truncate ${actualColor}">A: ${fmtCompact(actual)}</div></button>`;
+            });
+            grid.innerHTML = html;
+            const todayRow = schedule.find(r => r.iso === selectedCalendarIso) || schedule[0];
+            const gap = cumActualToCurrent - cumTargetToCurrent;
+            document.getElementById('cal-today-target').textContent = fmtRp(schedule[currentDay - 1].target);
+            document.getElementById('cal-total-actual').textContent = fmtRp(totalJanActual);
+            document.getElementById('cal-cum-target').textContent = fmtRp(cumTargetToCurrent);
+            const gapEl = document.getElementById('cal-gap');
+            gapEl.textContent = (gap >= 0 ? '+' : '') + fmtRp(gap);
+            gapEl.className = `text-sm font-extrabold mt-0.5 ${gap >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
+            document.getElementById('cal-selected-label').textContent = `Tanggal terpilih: ${todayRow.iso} (${todayRow.label} ${todayRow.weight}x)`;
+            document.getElementById('cal-selected-meta').textContent = `Target: ${fmtRp(todayRow.target)} • Actual POS: ${fmtRp(posByDate[todayRow.iso] || 0)}`;
+        }
+
+        function selectCalendarDate(iso) { selectedCalendarIso = iso; recalculateAll(); }
+
+        const dropZone = document.getElementById('drop-zone');
+        ['dragenter','dragover','dragleave','drop'].forEach(evt => dropZone.addEventListener(evt, e => { e.preventDefault(); e.stopPropagation(); }));
+        dropZone.addEventListener('drop', e => { if (e.dataTransfer.files.length) processFile(e.dataTransfer.files[0]); });
+        function handleFileSelect(event) { if (event.target.files[0]) processFile(event.target.files[0]); }
+
         function processFile(file) {
-            const r = new FileReader();
-            r.onload = ev => {
-                const wb = XLSX.read(new Uint8Array(ev.target.result), { type:'array' });
-                const json = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval:'' });
+            const reader = new FileReader();
+            reader.onload = e => {
+                const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+                const json = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
                 rawData = json.map(row => {
-                    const brand=(row['Brand']||'').toString().trim(), category=(row['Category']||'').toString().trim();
+                    const brand = (row['Brand'] || '').toString().trim();
+                    const category = (row['Category'] || '').toString().trim();
                     return {
-                        date: parseDateStr(row['Created on']||row['Date']||row['Tanggal']||''),
-                        orderNo: (row['No Pesanan']||'').toString().trim(),
+                        date: parseDateStr(row['Created on'] || row['Date'] || row['Tanggal'] || ''),
+                        orderNo: (row['No Pesanan'] || '').toString().trim(),
                         brand, category,
-                        product: (row['Full Product Name']||'').toString().trim(),
-                        qty: parseFloat(String(row['Quantity']||row['Qty']||0).replace(/[^0-9.-]+/g,''))||0,
-                        net: parseFloat(String(row['Net']||0).replace(/[^0-9.-]+/g,''))||0,
-                        salesman: (row['Salesman']||'Tanpa Nama').toString().trim(),
+                        product: (row['Full Product Name'] || '').toString().trim(),
+                        qty: parseFloat(String(row['Quantity'] || row['Qty'] || 0).replace(/[^0-9.-]+/g, '')) || 0,
+                        net: parseFloat(String(row['Net'] || 0).replace(/[^0-9.-]+/g, '')) || 0,
+                        salesman: (row['Salesman'] || 'Tanpa Nama').toString().trim(),
                         targetGroup: mapTargetGroup(category, brand)
                     };
-                });
+                }).filter(r => r.date || r.net !== 0 || r.qty !== 0);
                 onDataLoaded(file.name);
-                showToast(`Memuat ${rawData.length} baris`, 'success');
+                showToast(`Memuat ${rawData.length} baris dari ${file.name}`, 'success');
             };
-            r.readAsArrayBuffer(file);
+            reader.readAsArrayBuffer(file);
         }
 
         function loadSampleData() {
             rawData = [
-                { date:'2027-01-01', orderNo:'1', brand:'APPLE', category:'DEVICE / HP', product:'iPhone 16 Pro', qty:2, net:44000000, salesman:'INE ROSANA' },
-                { date:'2027-01-01', orderNo:'1', brand:'BLIBLI', category:'INS / INSURANCE', product:'Care', qty:2, net:1050000, salesman:'INE ROSANA' },
-                { date:'2027-01-01', orderNo:'1', brand:'NILLKIN', category:'ACC / SCREEN PROTECTOR', product:'TG', qty:2, net:378000, salesman:'INE ROSANA' },
-                { date:'2027-01-01', orderNo:'2', brand:'APPLE', category:'DEVICE / HP', product:'iPhone 16 Pro Max', qty:1, net:24999000, salesman:'SOPIYAN AMANDA' },
-                { date:'2027-01-01', orderNo:'3', brand:'APPLE', category:'DEVICE / HP', product:'iPhone 16 Pro', qty:1, net:19999000, salesman:'PUTRI DINATA' },
-            ].map(x=>({...x, targetGroup:mapTargetGroup(x.category,x.brand)}));
-            onDataLoaded('Sample Data');
+                { date: '2027-01-01', orderNo: 'ORD-001', brand: 'APPLE', category: 'DEVICE / HP', product: 'iPhone 16 Pro 256GB', qty: 2, net: 44000000, salesman: 'INE ROSANA' },
+                { date: '2027-01-01', orderNo: 'ORD-001', brand: 'BLIBLI', category: 'INS / INSURANCE', product: 'Blibli Care 12 Bln', qty: 2, net: 1050000, salesman: 'INE ROSANA' },
+                { date: '2027-01-01', orderNo: 'ORD-001', brand: 'NILLKIN', category: 'ACC / SCREEN PROTECTOR', product: 'Tempered Glass H+Pro', qty: 2, net: 378000, salesman: 'INE ROSANA' },
+                { date: '2027-01-01', orderNo: 'ORD-004', brand: 'APPLE', category: 'DEVICE / HP', product: 'iPhone 16 Pro Max 256GB', qty: 1, net: 24999000, salesman: 'SOPIYAN AMANDA' },
+                { date: '2027-01-01', orderNo: 'ORD-009', brand: 'APPLE', category: 'DEVICE / HP', product: 'iPhone 16 Pro 128GB', qty: 1, net: 19999000, salesman: 'PUTRI DINATA' },
+                { date: '2027-01-01', orderNo: 'ORD-014', brand: 'APPLE', category: 'ACC / AUDIO', product: 'AirPods 4', qty: 2, net: 4998000, salesman: 'ADITYA HERMAWAN' },
+            ].map(r => ({ ...r, targetGroup: mapTargetGroup(r.category, r.brand) }));
+            onDataLoaded('Sample Data (1 Jan 2027)');
         }
 
-        function onDataLoaded(name) {
-            document.getElementById('data-status-title').textContent = 'Aktif: '+name;
-            document.getElementById('badge-rows').textContent = rawData.length+' baris';
-            const dates=[...new Set(rawData.map(r=>r.date).filter(Boolean))].sort();
-            const fls=[...new Set(rawData.map(r=>r.salesman).filter(Boolean))].sort();
-            const period = dates.length?`${dates[0]} s/d ${dates[dates.length-1]}`:'-';
-            document.getElementById('badge-period').textContent=period;
-            document.getElementById('header-period-sub').textContent='Karawang Central Plaza • '+period;
-            if (fls.length) document.getElementById('input-total-fl').value=fls.length;
-            const fill=(id,arr,lbl)=>document.getElementById(id).innerHTML=`<option value="">${lbl}</option>`+arr.map(v=>`<option value="${v}">${v}</option>`).join('');
-            fill('filter-fl',fls,'Semua FL');
-            fill('filter-brand',[...new Set(rawData.map(r=>r.brand).filter(Boolean))].sort(),'Semua Brand');
-            fill('filter-category',[...new Set(rawData.map(r=>r.category).filter(Boolean))].sort(),'Semua Kategori');
-            document.getElementById('filter-date-start').value=dates[0]||'';
-            document.getElementById('filter-date-end').value=dates[dates.length-1]||'';
-            document.getElementById('input-hari-data').value=Math.max(1,dates.length);
-            filteredData=[...rawData];
-            recalculateAll();
+        function onDataLoaded(sourceName) {
+            document.getElementById('data-status-title').textContent = `Aktif: ${sourceName}`;
+            document.getElementById('badge-rows').textContent = `${rawData.length} baris`;
+            const dates = [...new Set(rawData.map(r => r.date).filter(Boolean))].sort();
+            const fls = [...new Set(rawData.map(r => r.salesman).filter(Boolean))].sort();
+            const period = dates.length ? `${dates[0]} s/d ${dates[dates.length - 1]}` : 'Belum ada data';
+            document.getElementById('badge-period').textContent = period;
+            document.getElementById('header-period-sub').textContent = `Karawang Central Plaza • ${period}`;
+            if (fls.length) document.getElementById('input-total-fl').value = fls.length;
+            populateSelect('filter-fl', fls, 'Semua FL');
+            populateSelect('filter-brand', [...new Set(rawData.map(r => r.brand).filter(Boolean))].sort(), 'Semua Brand');
+            populateSelect('filter-category', [...new Set(rawData.map(r => r.category).filter(Boolean))].sort(), 'Semua Kategori');
+            document.getElementById('filter-date-start').value = dates[0] || '';
+            document.getElementById('filter-date-end').value = dates[dates.length - 1] || '';
+            filteredData = [...rawData];
+            applyAutoDates(false);
         }
+
+        function populateSelect(id, items, label) {
+            document.getElementById(id).innerHTML = `<option value="">${label}</option>` + items.map(v => `<option value="${v}">${v}</option>`).join('');
+        }
+
+        function applyAutoDates(notify = false) {
+            const mode = document.getElementById('auto-date-mode').value;
+            const dates = [...new Set(rawData.map(r => r.date).filter(Boolean))].sort();
+            let hari = 1, sisa = 30;
+            if (!dates.length || mode === 'today') {
+                const now = new Date(), total = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+                hari = now.getDate(); sisa = Math.max(0, total - hari);
+            } else {
+                const maxD = new Date(dates[dates.length - 1] + 'T00:00:00'), total = new Date(maxD.getFullYear(), maxD.getMonth() + 1, 0).getDate();
+                hari = mode === 'unique' ? dates.length : maxD.getDate();
+                sisa = Math.max(0, total - maxD.getDate());
+            }
+            document.getElementById('input-hari-data').value = hari;
+            document.getElementById('input-sisa-hari').value = sisa;
+            recalculateAll();
+            if (notify) showToast(`Auto: ${hari} hari berjalan, ${sisa} sisa hari`, 'info');
+        }
+
+        function onManualDateEdit() { recalculateAll(); }
 
         function applyFilters() {
-            const fl=document.getElementById('filter-fl').value, br=document.getElementById('filter-brand').value, cat=document.getElementById('filter-category').value;
-            const ds=document.getElementById('filter-date-start').value, de=document.getElementById('filter-date-end').value;
-            filteredData=rawData.filter(r=>(!fl||r.salesman===fl)&&(!br||r.brand===br)&&(!cat||r.category===cat)&&(!ds||!r.date||r.date>=ds)&&(!de||!r.date||r.date<=de));
+            const fl = document.getElementById('filter-fl').value, br = document.getElementById('filter-brand').value, cat = document.getElementById('filter-category').value;
+            const ds = document.getElementById('filter-date-start').value, de = document.getElementById('filter-date-end').value;
+            filteredData = rawData.filter(r => (!fl || r.salesman === fl) && (!br || r.brand === br) && (!cat || r.category === cat) && (!ds || !r.date || r.date >= ds) && (!de || !r.date || r.date <= de));
             recalculateAll();
-            if (activeTab==='grafik') renderCharts();
+            if (activeTab === 'grafik') renderCharts();
         }
-        function resetFilters() { ['filter-fl','filter-brand','filter-category'].forEach(id=>document.getElementById(id).value=''); filteredData=[...rawData]; recalculateAll(); if (activeTab==='grafik') renderCharts(); }
+
+        function resetFilters() {
+            ['filter-fl','filter-brand','filter-category'].forEach(id => document.getElementById(id).value = '');
+            const dates = [...new Set(rawData.map(r => r.date).filter(Boolean))].sort();
+            document.getElementById('filter-date-start').value = dates[0] || '';
+            document.getElementById('filter-date-end').value = dates[dates.length - 1] || '';
+            filteredData = [...rawData];
+            recalculateAll();
+            if (activeTab === 'grafik') renderCharts();
+        }
 
         function recalculateAll() {
-            const ctx = getActiveTargetContext();
-            const hari = Math.max(1, parseFloat(document.getElementById('input-hari-data').value)||1);
-            const sisa = Math.max(0, parseFloat(document.getElementById('input-sisa-hari').value)||0);
-            const totalHari = hari + sisa;
-            document.getElementById('display-target-fl').textContent = fmtRp(ctx.targetFL);
+            const ctxTarget = getActiveTargetContext();
+            const targetToko = ctxTarget.targetToko;
+            const targetFL = ctxTarget.targetFL;
+            const activeTarget = ctxTarget.activeTarget;
+            const hariData = Math.max(1, parseFloat(document.getElementById('input-hari-data').value) || 1);
+            const sisaHari = Math.max(0, parseFloat(document.getElementById('input-sisa-hari').value) || 0);
+            const totalHari = hariData + sisaHari;
 
-            const actualNet = filteredData.reduce((a,r)=>a+r.net,0);
-            const totalQty = filteredData.reduce((a,r)=>a+r.qty,0);
-            const orders = new Set(filteredData.map(r=>r.orderNo).filter(Boolean)).size;
-            const est = (actualNet/hari)*totalHari;
-            const ach = ctx.activeTarget ? (actualNet/ctx.activeTarget)*100 : 0;
-            const estAch = ctx.activeTarget ? (est/ctx.activeTarget)*100 : 0;
+            document.getElementById('display-target-fl').textContent = fmtRp(targetFL);
+            renderCalendarJan2027(activeTarget, hariData);
 
-            const qtyHP = filteredData.filter(r=>isHPGroup(r.category)).reduce((a,r)=>a+r.qty,0);
-            const ins = filteredData.filter(r=>isInsuranceGroup(r.category));
-            const scrn = filteredData.filter(r=>isScreenGroup(r.category));
-            const prov = filteredData.filter(r=>isProviderGroup(r.category));
-            const qIns=ins.reduce((a,r)=>a+r.qty,0), nIns=ins.reduce((a,r)=>a+r.net,0);
-            const qScrn=scrn.reduce((a,r)=>a+r.qty,0), nScrn=scrn.reduce((a,r)=>a+r.net,0);
-            const qProv=prov.reduce((a,r)=>a+r.qty,0), nProv=prov.reduce((a,r)=>a+r.net,0);
-            const arIns=qtyHP?(qIns/qtyHP)*100:0, arScrn=qtyHP?(qScrn/qtyHP)*100:0, arProv=qtyHP?(qProv/qtyHP)*100:0;
+            const actualNet = filteredData.reduce((a, r) => a + r.net, 0);
+            const totalQty = filteredData.reduce((a, r) => a + r.qty, 0);
+            const uniqueOrders = new Set(filteredData.map(r => r.orderNo).filter(Boolean)).size;
+            const runRate = actualNet / hariData, estAkhirBulan = runRate * totalHari;
+            const achPct = activeTarget > 0 ? (actualNet / activeTarget) * 100 : 0;
+            const estAchPct = activeTarget > 0 ? (estAkhirBulan / activeTarget) * 100 : 0;
 
-            document.getElementById('kpi-actual').textContent=fmtRp(actualNet);
-            document.getElementById('kpi-ach').textContent='Ach '+fmtPct(ach);
-            document.getElementById('kpi-gap-actual').textContent='Gap: '+fmtRp(actualNet-ctx.activeTarget);
-            document.getElementById('kpi-est').textContent=fmtRp(est);
-            document.getElementById('kpi-est-ach').textContent='Est. Ach '+fmtPct(estAch);
-            document.getElementById('kpi-runrate').textContent='Run-rate: '+fmtRp(actualNet/hari)+'/hr';
-            document.getElementById('kpi-qty').textContent=totalQty;
-            document.getElementById('kpi-struk').textContent=orders;
-            document.getElementById('kpi-abs').textContent=fmtRp(orders?actualNet/orders:0);
-            document.getElementById('kpi-hp-basis').textContent=qtyHP;
-            [['ins',qIns,arIns],['scrn',qScrn,arScrn],['prov',qProv,arProv]].forEach(([k,q,ar])=>{
-                document.getElementById('kpi-qty-'+k).textContent=`(${q})`;
-                document.getElementById('kpi-ar-'+k).textContent=fmtPct(ar);
-                document.getElementById('kpi-bar-'+k).style.width=Math.min(100,Math.max(0,ar))+'%';
+            // Perbaikan AR: pakai helper isHPGroup / isInsuranceGroup / isProviderGroup / isScreenGroup
+            const qtyHP = filteredData.filter(r => isHPGroup(r.category)).reduce((a, r) => a + r.qty, 0);
+            const insRows = filteredData.filter(r => isInsuranceGroup(r.category));
+            const provRows = filteredData.filter(r => isProviderGroup(r.category));
+            const scrnRows = filteredData.filter(r => isScreenGroup(r.category));
+            const qtyIns = insRows.reduce((a, r) => a + r.qty, 0), netIns = insRows.reduce((a, r) => a + r.net, 0);
+            const qtyProv = provRows.reduce((a, r) => a + r.qty, 0), netProv = provRows.reduce((a, r) => a + r.net, 0);
+            const qtyScrn = scrnRows.reduce((a, r) => a + r.qty, 0), netScrn = scrnRows.reduce((a, r) => a + r.net, 0);
+            const arIns = qtyHP > 0 ? (qtyIns / qtyHP) * 100 : 0;
+            const arProv = qtyHP > 0 ? (qtyProv / qtyHP) * 100 : 0;
+            const arScrn = qtyHP > 0 ? (qtyScrn / qtyHP) * 100 : 0;
+
+            document.getElementById('kpi-actual').textContent = fmtRp(actualNet);
+            document.getElementById('kpi-ach').textContent = `Ach ${fmtPct(achPct)}`;
+            document.getElementById('kpi-gap-actual').textContent = `Gap: ${fmtRp(actualNet - activeTarget)}`;
+            document.getElementById('kpi-est').textContent = fmtRp(estAkhirBulan);
+            document.getElementById('kpi-est-ach').textContent = `Est. Ach ${fmtPct(estAchPct)}`;
+            document.getElementById('kpi-runrate').textContent = `Run-rate: ${fmtRp(runRate)}/hr`;
+            document.getElementById('kpi-qty').textContent = totalQty;
+            document.getElementById('kpi-struk').textContent = uniqueOrders;
+            document.getElementById('kpi-abs').textContent = fmtRp(uniqueOrders ? actualNet / uniqueOrders : 0);
+            document.getElementById('kpi-hp-basis').textContent = qtyHP;
+            [['ins', qtyIns, arIns], ['scrn', qtyScrn, arScrn], ['prov', qtyProv, arProv]].forEach(([k, q, ar]) => {
+                document.getElementById(`kpi-ar-${k}`).textContent = fmtPct(ar);
+                document.getElementById(`kpi-qty-${k}`).textContent = `(${q})`;
+                document.getElementById(`kpi-bar-${k}`).style.width = `${Math.min(100, Math.max(0, ar))}%`;
             });
 
-            document.getElementById('brand-table-title').textContent = ctx.isSingleFL ? `Target & Pencapaian per Brand • ${ctx.selectedFL}` : 'Target & Pencapaian per Brand';
-            document.getElementById('brand-table-subtitle').textContent = ctx.isSingleFL ? `Basis: Target per FL (${fmtRp(ctx.activeTarget)})` : `Basis: Target Toko (${fmtRp(ctx.activeTarget)})`;
+            renderBrandTable(activeTarget, hariData, totalHari, ctxTarget);
+            renderAddonTable(qtyIns, netIns, arIns, qtyProv, netProv, arProv, qtyScrn, netScrn, arScrn);
+            const flStats = renderFLTable(targetFL, hariData, totalHari);
+            renderTopDevices();
+            syncPosterCard({ targetToko: activeTarget, targetFL, hariData, sisaHari, actualNet, achPct, gapActual: actualNet - activeTarget, estAkhirBulan, estAchPct, runRate, qtyIns, arIns, qtyScrn, arScrn, qtyProv, arProv, flStats, selectedFL: ctxTarget.selectedFL });
+        }
 
-            let pSum=0, tSum=0, aSum=0, qSum=0;
-            document.getElementById('tbody-brand').innerHTML = TARGET_GROUPS.map(g=>{
-                const p=parseFloat(targetPorsi[g])||0; pSum+=p;
-                const tgt=(p/100)*ctx.activeTarget, rows=filteredData.filter(r=>r.targetGroup===g);
-                const act=rows.reduce((a,r)=>a+r.net,0), qty=rows.reduce((a,r)=>a+r.qty,0);
-                tSum+=tgt; aSum+=act; qSum+=qty;
-                return `<tr><td class="py-2 px-3 font-semibold">${g}</td><td class="text-center"><input type="number" step="0.5" value="${p}" onchange="targetPorsi['${g}']=parseFloat(this.value)||0;recalculateAll()" class="w-12 text-center border rounded"></td><td class="text-right px-2">${fmtRp(tgt)}</td><td class="text-right px-2 font-bold">${fmtRp(act)}</td><td class="text-center">${qty}</td><td class="text-center">${fmtPct(tgt?act/tgt*100:0)}</td><td class="text-right px-3 text-teal-600">${fmtRp(act/hari*totalHari)}</td></tr>`;
+        function getAchBadge(pct) {
+            return pct >= 80 ? 'bg-emerald-100 text-emerald-700' : (pct >= 45 ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700');
+        }
+
+        function renderBrandTable(activeTarget, hariData, totalHari, ctxTarget) {
+            document.getElementById('brand-table-title').textContent = ctxTarget.isSingleFL
+                ? `Target & Pencapaian per Brand • ${ctxTarget.selectedFL}`
+                : 'Target & Pencapaian per Brand';
+            document.getElementById('brand-table-subtitle').textContent = ctxTarget.isSingleFL
+                ? `Basis: Target per FL (${fmtRp(activeTarget)})`
+                : `Basis: Target Toko (${fmtRp(activeTarget)})`;
+            document.getElementById('chart-brand-title').textContent = ctxTarget.isSingleFL
+                ? `Target vs Actual per Brand • ${ctxTarget.selectedFL} (Jt)`
+                : 'Target vs Actual per Brand / Kategori (Jt)';
+
+            let totalPorsi = 0, sumTarget = 0, sumActual = 0, sumQty = 0, sumEst = 0;
+            document.getElementById('tbody-brand').innerHTML = TARGET_GROUPS.map(g => {
+                const p = parseFloat(targetPorsi[g]) || 0; totalPorsi += p;
+                const tgt = (p / 100) * activeTarget, rows = filteredData.filter(r => r.targetGroup === g);
+                const act = rows.reduce((a, r) => a + r.net, 0), qty = rows.reduce((a, r) => a + r.qty, 0);
+                const ach = tgt ? (act / tgt) * 100 : 0, est = (act / hariData) * totalHari;
+                sumTarget += tgt; sumActual += act; sumQty += qty; sumEst += est;
+                return `<tr><td class="py-2 px-3 font-semibold">${g}</td><td class="py-2 px-2 text-center"><input type="number" step="0.5" min="0" value="${p}" onchange="targetPorsi['${g}']=parseFloat(this.value)||0;recalculateAll()" class="w-12 text-center border rounded px-1 py-0.5 font-bold"></td><td class="py-2 px-3 text-right">${fmtRp(tgt)}</td><td class="py-2 px-3 text-right font-bold">${fmtRp(act)}</td><td class="py-2 px-2 text-center">${qty}</td><td class="py-2 px-2 text-center"><span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold ${getAchBadge(ach)}">${fmtPct(ach)}</span></td><td class="py-2 px-3 text-right text-teal-600 font-semibold">${fmtRp(est)}</td></tr>`;
             }).join('');
-            document.getElementById('tfoot-brand').innerHTML = `<tr><td class="py-2 px-3">TOTAL</td><td class="text-center">${pSum}%</td><td class="text-right px-2">${fmtRp(tSum)}</td><td class="text-right px-2">${fmtRp(aSum)}</td><td class="text-center">${qSum}</td><td class="text-center">${fmtPct(tSum?aSum/tSum*100:0)}</td><td class="text-right px-3">${fmtRp(aSum/hari*totalHari)}</td></tr>`;
-            document.getElementById('badge-porsi-total').textContent = pSum+'%';
+            document.getElementById('tfoot-brand').innerHTML = `<tr><td class="py-2.5 px-3">TOTAL</td><td class="text-center">${totalPorsi}%</td><td class="text-right">${fmtRp(sumTarget)}</td><td class="text-right">${fmtRp(sumActual)}</td><td class="text-center">${sumQty}</td><td class="text-center">${fmtPct(sumTarget ? (sumActual/sumTarget)*100 : 0)}</td><td class="text-right text-teal-600">${fmtRp(sumEst)}</td></tr>`;
+            document.getElementById('badge-porsi-total').textContent = `Total Porsi: ${totalPorsi}%`;
+        }
 
-            document.getElementById('tbody-addon').innerHTML = [['Insurance',qIns,nIns,arIns],['Screen Protector',qScrn,nScrn,arScrn],['Provider',qProv,nProv,arProv]].map(([n,q,net,ar])=>`<tr><td class="py-2 px-3 font-bold">${n}</td><td class="text-center">${q}</td><td class="text-right px-2">${fmtRp(net)}</td><td class="text-center px-3 font-bold">${fmtPct(ar)}</td></tr>`).join('');
+        function renderAddonTable(qtyIns, netIns, arIns, qtyProv, netProv, arProv, qtyScrn, netScrn, arScrn) {
+            const items = [
+                { name: 'Insurance', qty: qtyIns, net: netIns, ar: arIns, c: 'text-rose-600' },
+                { name: 'Screen Protector', qty: qtyScrn, net: netScrn, ar: arScrn, c: 'text-emerald-600' },
+                { name: 'Provider', qty: qtyProv, net: netProv, ar: arProv, c: 'text-indigo-600' }
+            ];
+            document.getElementById('tbody-addon').innerHTML = items.map(i => `<tr><td class="py-2.5 px-3 font-bold">${i.name}</td><td class="text-center font-bold">${i.qty}</td><td class="text-right">${fmtRp(i.net)}</td><td class="text-center font-extrabold ${i.c}">${fmtPct(i.ar)}</td></tr>`).join('');
+            document.getElementById('addon-highlights').innerHTML = items.map(i => `<div class="bg-white dark:bg-slate-900 p-2 rounded-lg border"><div class="text-[10px] text-slate-400">${i.name}</div><div class="font-bold ${i.c}">${fmtPct(i.ar)}</div></div>`).join('');
+        }
 
-            const flMap={};
-            filteredData.forEach(r=>{
-                if(!flMap[r.salesman]) flMap[r.salesman]={name:r.salesman,net:0,hp:0,ins:0,scrn:0,prov:0};
-                flMap[r.salesman].net+=r.net;
-                if(isHPGroup(r.category)) flMap[r.salesman].hp+=r.qty;
-                if(isInsuranceGroup(r.category)) flMap[r.salesman].ins+=r.qty;
-                if(isScreenGroup(r.category)) flMap[r.salesman].scrn+=r.qty;
-                if(isProviderGroup(r.category)) flMap[r.salesman].prov+=r.qty;
+        function getFLStats(targetFL, hariData, totalHari) {
+            const map = {};
+            filteredData.forEach(r => {
+                if (!map[r.salesman]) map[r.salesman] = { name: r.salesman, net: 0, hp: 0, ins: 0, prov: 0, scrn: 0 };
+                map[r.salesman].net += r.net;
+                if (isHPGroup(r.category)) map[r.salesman].hp += r.qty;
+                if (isInsuranceGroup(r.category)) map[r.salesman].ins += r.qty;
+                if (isProviderGroup(r.category)) map[r.salesman].prov += r.qty;
+                if (isScreenGroup(r.category)) map[r.salesman].scrn += r.qty;
             });
-            const flStats = Object.values(flMap).map(f=>({...f, target:ctx.targetFL, ach:ctx.targetFL?f.net/ctx.targetFL*100:0, est:f.net/hari*totalHari, arIns:f.hp?f.ins/f.hp*100:0, arScrn:f.hp?f.scrn/f.hp*100:0, arProv:f.hp?f.prov/f.hp*100:0})).sort((a,b)=>b.net-a.net);
-            document.getElementById('tbody-fl').innerHTML = flStats.map((f,i)=>`<tr><td class="py-2 px-3 font-bold">#${i+1} ${f.name}</td><td class="text-right px-2">${fmtRp(f.target)}</td><td class="text-right px-2 font-bold">${fmtRp(f.net)}</td><td class="text-center">${fmtPct(f.ach)}</td><td class="text-right px-2">${fmtRp(f.est)}</td><td class="text-center">${f.hp}</td><td class="text-center">${f.ins}</td><td class="text-center">${f.scrn}</td><td class="text-center">${f.prov}</td><td class="text-center">${fmtPct(f.arIns)}</td><td class="text-center">${fmtPct(f.arScrn)}</td><td class="text-center px-3">${fmtPct(f.arProv)}</td></tr>`).join('');
-            document.getElementById('fl-mobile-cards').innerHTML = flStats.map((f,i)=>`<div class="p-3 rounded-xl border bg-slate-50 dark:bg-slate-800 text-xs"><div class="flex justify-between font-bold"><span>#${i+1} ${f.name}</span><span>Ach ${fmtPct(f.ach)}</span></div><div>Actual: ${fmtRp(f.net)} • HP:${f.hp} • INS:${fmtPct(f.arIns)} • SCRN:${fmtPct(f.arScrn)}</div></div>`).join('');
+            return Object.values(map).map(f => ({
+                ...f, target: targetFL, gap: f.net - targetFL,
+                ach: targetFL ? (f.net / targetFL) * 100 : 0,
+                est: (f.net / hariData) * totalHari,
+                estAch: targetFL ? (((f.net / hariData) * totalHari) / targetFL) * 100 : 0,
+                arIns: f.hp ? (f.ins / f.hp) * 100 : 0,
+                arScrn: f.hp ? (f.scrn / f.hp) * 100 : 0,
+                arProv: f.hp ? (f.prov / f.hp) * 100 : 0
+            })).sort((a, b) => b.net - a.net);
+        }
 
-            const devMap={};
-            filteredData.filter(r=>isHPGroup(r.category)).forEach(r=>{ const k=r.product||'Device'; if(!devMap[k]) devMap[k]={name:k,qty:0,net:0}; devMap[k].qty+=r.qty; devMap[k].net+=r.net; });
-            const devs=Object.values(devMap).sort((a,b)=>b.qty-a.qty).slice(0,5);
-            document.getElementById('badge-top-devices-count').textContent=devs.length+' Device';
-            document.getElementById('top-devices-container').innerHTML=devs.map((d,i)=>`<div class="flex justify-between text-xs p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800"><span>#${i+1} ${d.name}</span><b>${d.qty} unit • ${fmtRp(d.net)}</b></div>`).join('');
+        function renderFLTable(targetFL, hariData, totalHari) {
+            const flStats = getFLStats(targetFL, hariData, totalHari);
+            document.getElementById('tbody-fl').innerHTML = flStats.map((f, i) => `<tr><td class="py-2.5 px-3 font-bold">#${i+1} ${f.name}</td><td class="text-right">${fmtRp(f.target)}</td><td class="text-right font-bold">${fmtRp(f.net)}</td><td class="text-center"><span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold ${getAchBadge(f.ach)}">${fmtPct(f.ach)}</span></td><td class="text-right text-teal-600">${fmtRp(f.est)}</td><td class="text-center">${fmtPct(f.estAch)}</td><td class="text-center">${f.hp}</td><td class="text-center">${f.ins}</td><td class="text-center">${f.scrn}</td><td class="text-center">${f.prov}</td><td class="text-center font-bold">${fmtPct(f.arIns)}</td><td class="text-center font-bold">${fmtPct(f.arScrn)}</td><td class="text-center font-bold">${fmtPct(f.arProv)}</td></tr>`).join('');
+            document.getElementById('fl-mobile-cards').innerHTML = flStats.map((f, i) => `<div class="p-3 rounded-xl border bg-slate-50 dark:bg-slate-800/60 space-y-1.5"><div class="flex justify-between items-center"><span class="font-extrabold text-xs">#${i+1} ${f.name}</span><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${getAchBadge(f.ach)}">Ach ${fmtPct(f.ach)}</span></div><div class="flex justify-between text-xs"><span>Actual: <b>${fmtRp(f.net)}</b></span><span class="text-teal-600 font-semibold">Est: ${fmtRp(f.est)}</span></div><div class="flex gap-3 text-[11px] text-slate-500"><span>HP:${f.hp}</span><span>INS:${fmtPct(f.arIns)}</span><span>SCRN:${fmtPct(f.arScrn)}</span><span>PROV:${fmtPct(f.arProv)}</span></div></div>`).join('');
+            return flStats;
+        }
+
+        function renderTopDevices() {
+            const map = {};
+            filteredData.filter(r => isHPGroup(r.category) || r.category.toUpperCase().includes('DEVICE')).forEach(r => {
+                const k = r.product || 'Tanpa Nama';
+                if (!map[k]) map[k] = { name: k, brand: r.brand, qty: 0, net: 0 };
+                map[k].qty += r.qty; map[k].net += r.net;
+            });
+            const sorted = Object.values(map).sort((a, b) => b.qty - a.qty).slice(0, 5);
+            document.getElementById('badge-top-devices-count').textContent = `${sorted.length} Device`;
+            const maxQ = sorted[0]?.qty || 1;
+            document.getElementById('top-devices-container').innerHTML = sorted.length ? sorted.map((d, i) => `<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border"><div class="flex justify-between items-center gap-2 mb-1.5"><div><span class="font-extrabold text-xs">#${i+1} ${d.name}</span><div class="text-[10px] text-blibli font-bold uppercase">${d.brand}</div></div><div class="text-right"><span class="px-2 py-0.5 rounded-full bg-navy text-white text-[11px] font-bold">${d.qty} unit</span><div class="text-[11px] font-semibold mt-0.5">${fmtRp(d.net)}</div></div></div><div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-blibli rounded-full" style="width:${Math.round(d.qty/maxQ*100)}%"></div></div></div>`).join('') : '<div class="text-xs text-slate-400">Belum ada data device.</div>';
         }
 
         function renderCharts() {
-            const ctx = getActiveTargetContext();
-            if (chartBrand) chartBrand.destroy();
-            chartBrand = new Chart(document.getElementById('chart-brand'), { type:'bar', data:{ labels:TARGET_GROUPS, datasets:[
-                { label:'Target (Jt)', data:TARGET_GROUPS.map(g=>((targetPorsi[g]||0)/100*ctx.activeTarget)/1e6), backgroundColor:'#cbd5e1' },
-                { label:'Actual (Jt)', data:TARGET_GROUPS.map(g=>filteredData.filter(r=>r.targetGroup===g).reduce((a,r)=>a+r.net,0)/1e6), backgroundColor:'#0095DA' }
-            ]}, options:{ responsive:true, maintainAspectRatio:false, plugins:{ datalabels:{ anchor:'end', align:'top', formatter:fmtJtShort } } } });
+            try {
+                const ctxTarget = getActiveTargetContext();
+                const activeTarget = ctxTarget.activeTarget;
+                const targetFL = ctxTarget.targetFL;
+                const hariData = Math.max(1, parseFloat(document.getElementById('input-hari-data').value) || 1);
+                const sisaHari = Math.max(0, parseFloat(document.getElementById('input-sisa-hari').value) || 0);
+                const colors = getChartColors();
+
+                if (chartBrand) chartBrand.destroy();
+                chartBrand = new Chart(document.getElementById('chart-brand'), {
+                    type: 'bar',
+                    data: { labels: TARGET_GROUPS, datasets: [
+                        { label: 'Target (Jt)', data: TARGET_GROUPS.map(g => ((targetPorsi[g]||0)/100*activeTarget)/1e6), backgroundColor: colors.targetBar },
+                        { label: 'Actual (Jt)', data: TARGET_GROUPS.map(g => filteredData.filter(r => r.targetGroup===g).reduce((a,r)=>a+r.net,0)/1e6), backgroundColor: colors.actualBar }
+                    ]},
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { datalabels: { anchor:'end', align:'top', color:colors.labelColor, font:{size:9,weight:'700'}, formatter:fmtJtShort } } }
+                });
+
+                const dateMap = {};
+                filteredData.forEach(r => { if (r.date) dateMap[r.date] = (dateMap[r.date]||0)+r.net; });
+                const dates = Object.keys(dateMap).sort();
+                if (chartDaily) chartDaily.destroy();
+                chartDaily = new Chart(document.getElementById('chart-daily'), {
+                    type: 'line',
+                    data: { labels: dates.map(d=>d.substring(5)), datasets: [{ label: 'Net (Jt)', data: dates.map(d=>dateMap[d]/1e6), borderColor:'#14b8a6', fill:true, backgroundColor:'rgba(20,184,166,.15)' }] },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend:{display:false}, datalabels:{ anchor:'end', align:'top', color:'#0d9488', font:{size:9,weight:'700'}, formatter:fmtJtShort } } }
+                });
+
+                const flStats = getFLStats(targetFL, hariData, hariData + sisaHari);
+                if (chartFL) chartFL.destroy();
+                chartFL = new Chart(document.getElementById('chart-fl'), {
+                    type: 'bar',
+                    data: { labels: flStats.map(f=>f.name), datasets: [
+                        { label: 'Target (Jt)', data: flStats.map(f=>f.target/1e6), backgroundColor: colors.targetBar },
+                        { label: 'Actual (Jt)', data: flStats.map(f=>f.net/1e6), backgroundColor: colors.actualBar },
+                        { label: 'Est (Jt)', data: flStats.map(f=>f.est/1e6), backgroundColor: colors.estBar }
+                    ]},
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { datalabels:{ anchor:'end', align:'top', color:colors.labelColor, font:{size:9,weight:'700'}, formatter:fmtJtShort } } }
+                });
+            } catch (err) {
+                console.error('renderCharts error:', err);
+            }
+        }
+
+        function syncPosterCard(ctx) {
+            const basePeriod = document.getElementById('badge-period').textContent;
+            document.getElementById('poster-period').textContent = ctx.selectedFL ? `${basePeriod} • ${ctx.selectedFL}` : basePeriod;
+            document.getElementById('poster-days').textContent = `${ctx.hariData} hari berjalan • Sisa ${ctx.sisaHari} hari`;
+            document.getElementById('poster-actual').textContent = fmtRp(ctx.actualNet);
+            document.getElementById('poster-target-sub').textContent = `Target: ${fmtRp(ctx.targetToko)}`;
+            document.getElementById('poster-ach').textContent = fmtPct(ctx.achPct);
+            document.getElementById('poster-gap').textContent = `Gap: ${fmtRp(ctx.gapActual)}`;
+            document.getElementById('poster-est').textContent = fmtRp(ctx.estAkhirBulan);
+            document.getElementById('poster-est-sub').textContent = `Est. Ach ${fmtPct(ctx.estAchPct)}`;
+            document.getElementById('poster-qty-ins').textContent = `${ctx.qtyIns} unit`; document.getElementById('poster-ar-ins').textContent = fmtPct(ctx.arIns);
+            document.getElementById('poster-qty-scrn').textContent = `${ctx.qtyScrn} unit`; document.getElementById('poster-ar-scrn').textContent = fmtPct(ctx.arScrn);
+            document.getElementById('poster-qty-prov').textContent = `${ctx.qtyProv} unit`; document.getElementById('poster-ar-prov').textContent = fmtPct(ctx.arProv);
+            document.getElementById('poster-fl-meta').textContent = `Target/FL: ${fmtRp(ctx.targetFL)}`;
+            document.getElementById('poster-fl-list').innerHTML = ctx.flStats.map((f, i) => `<div style="border:1px solid #e2e8f0;border-radius:12px;padding:10px 14px;background:#f8fafc;display:flex;justify-content:space-between;align-items:center;"><div><b>#${i+1} ${f.name}</b><div style="font-size:11px;color:#64748b;">Actual ${fmtRp(f.net)} • AR INS ${fmtPct(f.arIns)} • SCRN ${fmtPct(f.arScrn)}</div></div><div style="font-weight:800;color:#0095da;">Ach ${fmtPct(f.ach)}</div></div>`).join('');
+            document.getElementById('poster-generated').textContent = `Dibuat: ${new Date().toLocaleString('id-ID')}`;
         }
 
         async function downloadSummaryPNG() {
-            recalculateAll();
-            document.getElementById('poster-period').textContent = document.getElementById('badge-period').textContent;
-            document.getElementById('poster-actual').textContent = document.getElementById('kpi-actual').textContent;
-            document.getElementById('poster-ach').textContent = document.getElementById('kpi-ach').textContent;
-            const canvas = await html2canvas(document.getElementById('png-poster-card'), { scale:2 });
-            const a = document.createElement('a'); a.download='ringkasan-blibli-kcp.png'; a.href=canvas.toDataURL('image/png'); a.click();
+            try {
+                recalculateAll();
+                const canvas = await html2canvas(document.getElementById('png-poster-card'), { scale: 2, backgroundColor: '#f8fafc' });
+                const a = document.createElement('a');
+                a.download = `ringkasan-blibli-kcp-${new Date().toISOString().slice(0,10)}.png`;
+                a.href = canvas.toDataURL('image/png');
+                a.click();
+                showToast('PNG ringkasan berhasil diunduh!', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('Gagal export PNG.', 'error');
+            }
         }
 
-        window.addEventListener('DOMContentLoaded', () => { lucide.createIcons(); loadSampleData(); });
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            setViewMode(window.innerWidth < 768 ? 'mobile' : 'desktop');
+            loadSampleData();
+            loadTrafficData(false);
+            setInterval(() => loadTrafficData(false), 60000);
+            document.addEventListener('visibilitychange', () => { if (!document.hidden) loadTrafficData(false); });
+        });
     </script>
 </body>
 </html>
