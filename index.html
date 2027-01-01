@@ -216,10 +216,11 @@
                     </div>
 
                     <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-slate-800 border-l-4 border-l-rose-500">
-                        <div class="flex items-center justify-between mb-2">
-                            <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase">Attach Rate (<span id="kpi-hp-basis">0</span> HP)</p>
+                        <div class="flex items-center justify-between mb-1">
+                            <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase">Attach Rate (<span id="kpi-device-basis">0</span> Dev)</p>
                             <i data-lucide="shield-check" class="w-4 h-4 text-rose-500"></i>
                         </div>
+                        <p id="kpi-device-breakdown" class="text-[10px] text-slate-400 mb-1.5">0 HP • 0 Tablet • 0 Laptop</p>
                         <div class="space-y-1.5">
                             <div>
                                 <div class="flex justify-between text-[11px] mb-0.5">
@@ -308,7 +309,7 @@
                 <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 dark:border-slate-800">
                     <div class="flex items-center justify-between gap-2 mb-3">
                         <h3 class="text-sm font-bold flex items-center gap-2">
-                            <i data-lucide="trophy" class="w-4 h-4 text-amber-500"></i> Top 5 Product Device by Quantity
+                            <i data-lucide="trophy" class="w-4 h-4 text-amber-500"></i> Top 5 Product Device by Quantity (HP, Tablet, Laptop)
                         </h3>
                         <span id="badge-top-devices-count" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-blibli/10 text-blibli">0 Device</span>
                     </div>
@@ -460,7 +461,10 @@
                     </div>
 
                     <div class="resp-col-span-5 xl:col-span-5 bg-white dark:bg-slate-900 rounded-2xl shadow-sm border overflow-hidden flex flex-col">
-                        <div class="p-4 border-b"><h3 class="text-sm font-bold">Breakdown Add-On</h3></div>
+                        <div class="p-4 border-b">
+                            <h3 class="text-sm font-bold">Breakdown Add-On</h3>
+                            <p class="text-[11px] text-slate-500">Basis pembagi AR: HP + Tablet + Laptop (tanpa Wearable)</p>
+                        </div>
                         <div class="overflow-x-auto flex-1">
                             <table class="w-full text-xs text-left">
                                 <thead class="bg-slate-50 dark:bg-slate-800 uppercase text-[10px]">
@@ -484,6 +488,7 @@
                 <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border overflow-hidden">
                     <div class="p-4 border-b">
                         <h3 class="text-sm font-bold">Performa FL (Salesman)</h3>
+                        <p class="text-[11px] text-slate-500">Kolom DEV = HP + Tablet + Laptop (tanpa Wearable)</p>
                     </div>
                     <div id="fl-table-wrap" class="overflow-x-auto">
                         <table class="w-full text-xs text-left">
@@ -495,7 +500,7 @@
                                     <th class="py-2.5 px-2 text-center">Ach</th>
                                     <th class="py-2.5 px-3 text-right">Est</th>
                                     <th class="py-2.5 px-2 text-center">Est %</th>
-                                    <th class="py-2.5 px-2 text-center">HP</th>
+                                    <th class="py-2.5 px-2 text-center">DEV</th>
                                     <th class="py-2.5 px-2 text-center">INS</th>
                                     <th class="py-2.5 px-2 text-center">SCRN</th>
                                     <th class="py-2.5 px-2 text-center">PROV</th>
@@ -603,10 +608,16 @@
         const fmtPct = (num) => (num || 0).toFixed(1).replace('.', ',') + '%';
         const fmtJtShort = (val) => (!val || val <= 0) ? '' : (val >= 10 ? Math.round(val) + 'Jt' : val.toFixed(1).replace('.', ',') + 'Jt');
 
-        const isHPGroup = (cat) => {
-            const c = (cat || '').toUpperCase();
-            return c.includes('DEVICE / HP') || c.includes('SMARTPHONE') || c === 'HP' || c.endsWith('/ HP');
+        // Klasifikasi Device untuk basis Attachment Rate: HP + Tablet + Laptop (Wearable TIDAK masuk)
+        const getDeviceSubType = (cat) => {
+            const c = (cat || '').toUpperCase().trim();
+            if (!c || c.includes('WEARABLE') || c.includes('WATCH') || c.includes('BAND') || c.startsWith('ACC') || c.includes('INS') || c.includes('PROV')) return null;
+            if (c.includes('TABLET') || c.includes('IPAD') || c.includes('TAB')) return 'TABLET';
+            if (c.includes('LAPTOP') || c.includes('NOTEBOOK') || c.includes('MACBOOK')) return 'LAPTOP';
+            if (c.includes('DEVICE / HP') || c.includes('SMARTPHONE') || c === 'HP' || c.endsWith('/ HP')) return 'HP';
+            return null;
         };
+        const isDeviceBasisGroup = (cat) => getDeviceSubType(cat) !== null;
         const isInsuranceGroup = (cat) => (cat || '').toUpperCase().includes('INS');
         const isProviderGroup = (cat) => (cat || '').toUpperCase().includes('PROV');
         const isScreenGroup = (cat) => {
@@ -810,9 +821,9 @@
                 { date: '2027-01-01', orderNo: 'ORD-001', brand: 'APPLE', category: 'DEVICE / HP', product: 'iPhone 16 Pro 256GB', qty: 2, net: 44000000, salesman: 'INE ROSANA' },
                 { date: '2027-01-01', orderNo: 'ORD-001', brand: 'BLIBLI', category: 'INS / INSURANCE', product: 'Blibli Care 12 Bln', qty: 2, net: 1050000, salesman: 'INE ROSANA' },
                 { date: '2027-01-01', orderNo: 'ORD-001', brand: 'NILLKIN', category: 'ACC / SCREEN PROTECTOR', product: 'Tempered Glass H+Pro', qty: 2, net: 378000, salesman: 'INE ROSANA' },
-                { date: '2027-01-01', orderNo: 'ORD-004', brand: 'APPLE', category: 'DEVICE / HP', product: 'iPhone 16 Pro Max 256GB', qty: 1, net: 24999000, salesman: 'SOPIYAN AMANDA' },
-                { date: '2027-01-01', orderNo: 'ORD-009', brand: 'APPLE', category: 'DEVICE / HP', product: 'iPhone 16 Pro 128GB', qty: 1, net: 19999000, salesman: 'PUTRI DINATA' },
-                { date: '2027-01-01', orderNo: 'ORD-014', brand: 'APPLE', category: 'ACC / AUDIO', product: 'AirPods 4', qty: 2, net: 4998000, salesman: 'ADITYA HERMAWAN' },
+                { date: '2027-01-01', orderNo: 'ORD-004', brand: 'APPLE', category: 'TABLET', product: 'iPad Air M2 11 inch', qty: 1, net: 11499000, salesman: 'SOPIYAN AMANDA' },
+                { date: '2027-01-01', orderNo: 'ORD-009', brand: 'APPLE', category: 'LAPTOP', product: 'MacBook Air M3 13 inch', qty: 1, net: 18999000, salesman: 'PUTRI DINATA' },
+                { date: '2027-01-01', orderNo: 'ORD-014', brand: 'HUAWEI', category: 'WEARABLE', product: 'HUAWEI Watch 6 Pro', qty: 1, net: 5499000, salesman: 'ADITYA HERMAWAN' },
             ].map(r => ({ ...r, targetGroup: mapTargetGroup(r.category, r.brand) }));
             onDataLoaded('Sample Data (1 Jan 2027)');
         }
@@ -896,17 +907,25 @@
             const achPct = activeTarget > 0 ? (actualNet / activeTarget) * 100 : 0;
             const estAchPct = activeTarget > 0 ? (estAkhirBulan / activeTarget) * 100 : 0;
 
-            // Perbaikan AR: pakai helper isHPGroup / isInsuranceGroup / isProviderGroup / isScreenGroup
-            const qtyHP = filteredData.filter(r => isHPGroup(r.category)).reduce((a, r) => a + r.qty, 0);
+            // Basis AR: HP + Tablet + Laptop (Wearable dikecualikan)
+            let qtyHP = 0, qtyTab = 0, qtyLap = 0;
+            filteredData.forEach(r => {
+                const sub = getDeviceSubType(r.category);
+                if (sub === 'HP') qtyHP += r.qty;
+                else if (sub === 'TABLET') qtyTab += r.qty;
+                else if (sub === 'LAPTOP') qtyLap += r.qty;
+            });
+            const qtyDeviceBasis = qtyHP + qtyTab + qtyLap;
+
             const insRows = filteredData.filter(r => isInsuranceGroup(r.category));
             const provRows = filteredData.filter(r => isProviderGroup(r.category));
             const scrnRows = filteredData.filter(r => isScreenGroup(r.category));
             const qtyIns = insRows.reduce((a, r) => a + r.qty, 0), netIns = insRows.reduce((a, r) => a + r.net, 0);
             const qtyProv = provRows.reduce((a, r) => a + r.qty, 0), netProv = provRows.reduce((a, r) => a + r.net, 0);
             const qtyScrn = scrnRows.reduce((a, r) => a + r.qty, 0), netScrn = scrnRows.reduce((a, r) => a + r.net, 0);
-            const arIns = qtyHP > 0 ? (qtyIns / qtyHP) * 100 : 0;
-            const arProv = qtyHP > 0 ? (qtyProv / qtyHP) * 100 : 0;
-            const arScrn = qtyHP > 0 ? (qtyScrn / qtyHP) * 100 : 0;
+            const arIns = qtyDeviceBasis > 0 ? (qtyIns / qtyDeviceBasis) * 100 : 0;
+            const arProv = qtyDeviceBasis > 0 ? (qtyProv / qtyDeviceBasis) * 100 : 0;
+            const arScrn = qtyDeviceBasis > 0 ? (qtyScrn / qtyDeviceBasis) * 100 : 0;
 
             document.getElementById('kpi-actual').textContent = fmtRp(actualNet);
             document.getElementById('kpi-ach').textContent = `Ach ${fmtPct(achPct)}`;
@@ -917,7 +936,8 @@
             document.getElementById('kpi-qty').textContent = totalQty;
             document.getElementById('kpi-struk').textContent = uniqueOrders;
             document.getElementById('kpi-abs').textContent = fmtRp(uniqueOrders ? actualNet / uniqueOrders : 0);
-            document.getElementById('kpi-hp-basis').textContent = qtyHP;
+            document.getElementById('kpi-device-basis').textContent = qtyDeviceBasis;
+            document.getElementById('kpi-device-breakdown').textContent = `${qtyHP} HP • ${qtyTab} Tablet • ${qtyLap} Laptop`;
             [['ins', qtyIns, arIns], ['scrn', qtyScrn, arScrn], ['prov', qtyProv, arProv]].forEach(([k, q, ar]) => {
                 document.getElementById(`kpi-ar-${k}`).textContent = fmtPct(ar);
                 document.getElementById(`kpi-qty-${k}`).textContent = `(${q})`;
@@ -972,9 +992,15 @@
         function getFLStats(targetFL, hariData, totalHari) {
             const map = {};
             filteredData.forEach(r => {
-                if (!map[r.salesman]) map[r.salesman] = { name: r.salesman, net: 0, hp: 0, ins: 0, prov: 0, scrn: 0 };
+                if (!map[r.salesman]) map[r.salesman] = { name: r.salesman, net: 0, dev: 0, hp: 0, tab: 0, lap: 0, ins: 0, prov: 0, scrn: 0 };
                 map[r.salesman].net += r.net;
-                if (isHPGroup(r.category)) map[r.salesman].hp += r.qty;
+                const sub = getDeviceSubType(r.category);
+                if (sub) {
+                    map[r.salesman].dev += r.qty;
+                    if (sub === 'HP') map[r.salesman].hp += r.qty;
+                    else if (sub === 'TABLET') map[r.salesman].tab += r.qty;
+                    else if (sub === 'LAPTOP') map[r.salesman].lap += r.qty;
+                }
                 if (isInsuranceGroup(r.category)) map[r.salesman].ins += r.qty;
                 if (isProviderGroup(r.category)) map[r.salesman].prov += r.qty;
                 if (isScreenGroup(r.category)) map[r.salesman].scrn += r.qty;
@@ -984,30 +1010,30 @@
                 ach: targetFL ? (f.net / targetFL) * 100 : 0,
                 est: (f.net / hariData) * totalHari,
                 estAch: targetFL ? (((f.net / hariData) * totalHari) / targetFL) * 100 : 0,
-                arIns: f.hp ? (f.ins / f.hp) * 100 : 0,
-                arScrn: f.hp ? (f.scrn / f.hp) * 100 : 0,
-                arProv: f.hp ? (f.prov / f.hp) * 100 : 0
+                arIns: f.dev ? (f.ins / f.dev) * 100 : 0,
+                arScrn: f.dev ? (f.scrn / f.dev) * 100 : 0,
+                arProv: f.dev ? (f.prov / f.dev) * 100 : 0
             })).sort((a, b) => b.net - a.net);
         }
 
         function renderFLTable(targetFL, hariData, totalHari) {
             const flStats = getFLStats(targetFL, hariData, totalHari);
-            document.getElementById('tbody-fl').innerHTML = flStats.map((f, i) => `<tr><td class="py-2.5 px-3 font-bold">#${i+1} ${f.name}</td><td class="text-right">${fmtRp(f.target)}</td><td class="text-right font-bold">${fmtRp(f.net)}</td><td class="text-center"><span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold ${getAchBadge(f.ach)}">${fmtPct(f.ach)}</span></td><td class="text-right text-teal-600">${fmtRp(f.est)}</td><td class="text-center">${fmtPct(f.estAch)}</td><td class="text-center">${f.hp}</td><td class="text-center">${f.ins}</td><td class="text-center">${f.scrn}</td><td class="text-center">${f.prov}</td><td class="text-center font-bold">${fmtPct(f.arIns)}</td><td class="text-center font-bold">${fmtPct(f.arScrn)}</td><td class="text-center font-bold">${fmtPct(f.arProv)}</td></tr>`).join('');
-            document.getElementById('fl-mobile-cards').innerHTML = flStats.map((f, i) => `<div class="p-3 rounded-xl border bg-slate-50 dark:bg-slate-800/60 space-y-1.5"><div class="flex justify-between items-center"><span class="font-extrabold text-xs">#${i+1} ${f.name}</span><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${getAchBadge(f.ach)}">Ach ${fmtPct(f.ach)}</span></div><div class="flex justify-between text-xs"><span>Actual: <b>${fmtRp(f.net)}</b></span><span class="text-teal-600 font-semibold">Est: ${fmtRp(f.est)}</span></div><div class="flex gap-3 text-[11px] text-slate-500"><span>HP:${f.hp}</span><span>INS:${fmtPct(f.arIns)}</span><span>SCRN:${fmtPct(f.arScrn)}</span><span>PROV:${fmtPct(f.arProv)}</span></div></div>`).join('');
+            document.getElementById('tbody-fl').innerHTML = flStats.map((f, i) => `<tr><td class="py-2.5 px-3 font-bold">#${i+1} ${f.name}</td><td class="text-right">${fmtRp(f.target)}</td><td class="text-right font-bold">${fmtRp(f.net)}</td><td class="text-center"><span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold ${getAchBadge(f.ach)}">${fmtPct(f.ach)}</span></td><td class="text-right text-teal-600">${fmtRp(f.est)}</td><td class="text-center">${fmtPct(f.estAch)}</td><td class="text-center" title="HP:${f.hp}, Tab:${f.tab}, Lap:${f.lap}">${f.dev}</td><td class="text-center">${f.ins}</td><td class="text-center">${f.scrn}</td><td class="text-center">${f.prov}</td><td class="text-center font-bold">${fmtPct(f.arIns)}</td><td class="text-center font-bold">${fmtPct(f.arScrn)}</td><td class="text-center font-bold">${fmtPct(f.arProv)}</td></tr>`).join('');
+            document.getElementById('fl-mobile-cards').innerHTML = flStats.map((f, i) => `<div class="p-3 rounded-xl border bg-slate-50 dark:bg-slate-800/60 space-y-1.5"><div class="flex justify-between items-center"><span class="font-extrabold text-xs">#${i+1} ${f.name}</span><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${getAchBadge(f.ach)}">Ach ${fmtPct(f.ach)}</span></div><div class="flex justify-between text-xs"><span>Actual: <b>${fmtRp(f.net)}</b></span><span class="text-teal-600 font-semibold">Est: ${fmtRp(f.est)}</span></div><div class="flex flex-wrap gap-2.5 text-[11px] text-slate-500"><span>DEV:${f.dev} (${f.hp}HP/${f.tab}Tab/${f.lap}Lap)</span><span>INS:${fmtPct(f.arIns)}</span><span>SCRN:${fmtPct(f.arScrn)}</span><span>PROV:${fmtPct(f.arProv)}</span></div></div>`).join('');
             return flStats;
         }
 
         function renderTopDevices() {
             const map = {};
-            filteredData.filter(r => isHPGroup(r.category) || r.category.toUpperCase().includes('DEVICE')).forEach(r => {
+            filteredData.filter(r => isDeviceBasisGroup(r.category)).forEach(r => {
                 const k = r.product || 'Tanpa Nama';
-                if (!map[k]) map[k] = { name: k, brand: r.brand, qty: 0, net: 0 };
+                if (!map[k]) map[k] = { name: k, brand: r.brand, sub: getDeviceSubType(r.category), qty: 0, net: 0 };
                 map[k].qty += r.qty; map[k].net += r.net;
             });
             const sorted = Object.values(map).sort((a, b) => b.qty - a.qty).slice(0, 5);
             document.getElementById('badge-top-devices-count').textContent = `${sorted.length} Device`;
             const maxQ = sorted[0]?.qty || 1;
-            document.getElementById('top-devices-container').innerHTML = sorted.length ? sorted.map((d, i) => `<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border"><div class="flex justify-between items-center gap-2 mb-1.5"><div><span class="font-extrabold text-xs">#${i+1} ${d.name}</span><div class="text-[10px] text-blibli font-bold uppercase">${d.brand}</div></div><div class="text-right"><span class="px-2 py-0.5 rounded-full bg-navy text-white text-[11px] font-bold">${d.qty} unit</span><div class="text-[11px] font-semibold mt-0.5">${fmtRp(d.net)}</div></div></div><div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-blibli rounded-full" style="width:${Math.round(d.qty/maxQ*100)}%"></div></div></div>`).join('') : '<div class="text-xs text-slate-400">Belum ada data device.</div>';
+            document.getElementById('top-devices-container').innerHTML = sorted.length ? sorted.map((d, i) => `<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border"><div class="flex justify-between items-center gap-2 mb-1.5"><div><span class="font-extrabold text-xs">#${i+1} ${d.name}</span><div class="text-[10px] text-blibli font-bold uppercase">${d.brand} • ${d.sub}</div></div><div class="text-right"><span class="px-2 py-0.5 rounded-full bg-navy text-white text-[11px] font-bold">${d.qty} unit</span><div class="text-[11px] font-semibold mt-0.5">${fmtRp(d.net)}</div></div></div><div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-blibli rounded-full" style="width:${Math.round(d.qty/maxQ*100)}%"></div></div></div>`).join('') : '<div class="text-xs text-slate-400">Belum ada data device.</div>';
         }
 
         function renderCharts() {
