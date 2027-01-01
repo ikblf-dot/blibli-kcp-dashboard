@@ -1,1128 +1,1380 @@
-```html
+Sip, ini versi lengkap index.html yang sudah digabung dengan fitur Download PNG + Sisa/Kelebihan Target per FL (Kurang Rp ... / Lebih Rp ...) di kartu poster tim. Tinggal copy-paste ke GitHub (blibli-kcp-dashboard → index.html) lalu Commit changes.
 <!DOCTYPE html>
 <html lang="id" class="light">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Blibli Store Karawang Central Plaza — Dashboard Kalender Januari 2027</title>
-
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-          },
-          colors: {
-            blibli: {
-              50: '#eef8ff',
-              100: '#d8eeff',
-              200: '#b6e0ff',
-              400: '#33b1eb',
-              500: '#0095DA',
-              600: '#007bb8',
-              700: '#006293',
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Blibli Store - Karawang Central Plaza</title>
+    <meta name="description" content="Dashboard performa penjualan, target dinamis, estimasi akhir bulan, dan attach rate Blibli Store Karawang Central Plaza.">
+    <meta name="theme-color" content="#0F172A">
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        blibli: '#0095DA',
+                        blibliDark: '#0077B3',
+                        navy: '#0F172A',
+                        navyLight: '#1E293B',
+                    }
+                }
             }
-          }
         }
-      }
-    }
-  </script>
+    </script>
+    <!-- SheetJS for Excel/CSV Parsing -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <!-- Chart.js & DataLabels Plugin -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- html2canvas for PNG Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        .dark ::-webkit-scrollbar-thumb { background: #475569; }
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type=number] { -moz-appearance: textfield; }
+        .drag-active { border-color: #0095DA !important; background-color: rgba(0, 149, 218, 0.08) !important; }
 
-  <!-- Google Fonts: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-  <!-- html2canvas CDN for Export PNG -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-
-  <style>
-    body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      transition: background-color 0.2s ease, color 0.2s ease;
-    }
-
-    /* Mobile preview frame when toggled */
-    .mobile-preview-container {
-      max-width: 430px !important;
-      margin-left: auto;
-      margin-right: auto;
-      border-radius: 2rem;
-      border: 8px solid #1e293b;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
-      overflow-x: hidden;
-    }
-
-    /* Subtle scrollbar */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.45);
-      border-radius: 9999px;
-    }
-
-    /* Selected cell glow */
-    .cell-selected {
-      box-shadow: 0 0 0 2px #0095DA, 0 8px 20px -4px rgba(0, 149, 218, 0.28);
-    }
-
-    /* Today indicator ring */
-    .cell-today {
-      outline: 2px dashed rgba(0, 149, 218, 0.55);
-      outline-offset: -2px;
-    }
-  </style>
+        /* Mobile Preview Frame */
+        body.mobile-view { background-color: #0f172a; }
+        body.mobile-view #app-shell {
+            max-width: 430px;
+            margin: 0 auto;
+            min-height: 100vh;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+            border-left: 1px solid #334155;
+            border-right: 1px solid #334155;
+            overflow-x: hidden;
+        }
+        body.mobile-view main { padding: 1rem !important; }
+        body.mobile-view .resp-grid-kpi,
+        body.mobile-view .resp-grid-charts,
+        body.mobile-view .resp-grid-tables { grid-template-columns: repeat(1, minmax(0, 1fr)) !important; }
+        body.mobile-view .resp-col-span-2,
+        body.mobile-view .resp-col-span-3,
+        body.mobile-view .resp-col-span-7,
+        body.mobile-view .resp-col-span-5 { grid-column: span 1 / span 1 !important; }
+    </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased">
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans antialiased transition-colors duration-200 min-h-screen">
+    <div id="app-shell" class="bg-slate-100 dark:bg-slate-950 min-h-screen transition-all duration-300">
 
-  <!-- Toast Notification (Pengganti alert()) -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-2 opacity-0">
-    <div class="bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium">
-      <svg class="w-4 h-4 text-emerald-400 dark:text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-      </svg>
-      <span id="toast-message">Berhasil!</span>
+        <!-- Toast Notification Container -->
+        <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+        <!-- Top Navigation Header -->
+        <header class="bg-navy text-white shadow-lg sticky top-0 z-40 border-b-2 border-blibli">
+            <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-blibli flex items-center justify-center shadow-md shadow-blibli/30 shrink-0">
+                        <i data-lucide="bar-chart-3" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight flex items-center gap-2">
+                            Blibli Store <span class="text-blibli font-extrabold">KCP</span>
+                        </h1>
+                        <p class="text-[11px] sm:text-xs text-slate-300 font-medium">Karawang Central Plaza • Retail Performance Dashboard</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 flex-wrap">
+                    <!-- Download Summary PNG Button -->
+                    <button id="btn-download-png" onclick="downloadSummaryPNG()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white shadow-md shadow-emerald-900/30 transition cursor-pointer">
+                        <i data-lucide="image-down" class="w-3.5 h-3.5"></i>
+                        <span>Download PNG</span>
+                    </button>
+
+                    <!-- Load Sample Data Button -->
+                    <button id="btn-sample" onclick="loadSampleData()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white border border-slate-700 transition cursor-pointer">
+                        <i data-lucide="database" class="w-3.5 h-3.5 text-blibli"></i>
+                        <span>Sample Data</span>
+                    </button>
+
+                    <!-- Upload Button -->
+                    <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-blibli hover:bg-blibliDark text-xs font-semibold text-white shadow-md shadow-blibli/20 transition cursor-pointer">
+                        <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                        <span>Upload Excel / CSV</span>
+                        <input type="file" id="file-input" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleFileSelect(event)">
+                    </label>
+
+                    <!-- HP / Laptop View Toggle -->
+                    <div class="inline-flex rounded-lg bg-slate-800 p-0.5 border border-slate-700">
+                        <button id="btn-view-mobile" onclick="setViewMode('mobile')" title="Tampilan HP" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-[11px] font-semibold transition cursor-pointer text-slate-300 hover:text-white">
+                            <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+                            <span class="hidden sm:inline">HP</span>
+                        </button>
+                        <button id="btn-view-desktop" onclick="setViewMode('desktop')" title="Tampilan Laptop" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-[11px] font-semibold transition cursor-pointer bg-blibli text-white">
+                            <i data-lucide="monitor" class="w-3.5 h-3.5"></i>
+                            <span class="hidden sm:inline">Laptop</span>
+                        </button>
+                    </div>
+
+                    <!-- Dark/Light Mode Toggle -->
+                    <button id="theme-toggle" onclick="toggleTheme()" title="Ganti Tema Dark/Light" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">
+                        <i id="theme-icon-sun" data-lucide="sun" class="w-4 h-4 hidden"></i>
+                        <i id="theme-icon-moon" data-lucide="moon" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+            <!-- Drag & Drop Zone + Active File Status -->
+            <div id="drop-zone" class="bg-white dark:bg-slate-900 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 p-4 sm:p-5 transition-all flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
+                <div class="flex items-center gap-3.5 text-center sm:text-left">
+                    <div class="w-11 h-11 rounded-xl bg-blibli/10 text-blibli flex items-center justify-center shrink-0">
+                        <i data-lucide="file-spreadsheet" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-sm font-bold text-slate-800 dark:text-white" id="data-status-title">Upload file POS (.xlsx / .csv) untuk mulai</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400" id="data-status-desc">Data diproses 100% lokal di browser HP/laptop kamu — aman & tidak dikirim ke server luar.</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 text-xs font-medium shrink-0 flex-wrap justify-center">
+                    <span id="badge-rows" class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0 baris</span>
+                    <span id="badge-period" class="px-2.5 py-1 rounded-full bg-blibli/10 text-blibli">Belum ada data</span>
+                </div>
+            </div>
+
+            <!-- Panel Kontrol Target Dinamis -->
+            <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 dark:border-slate-800">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="sliders-horizontal" class="w-4 h-4 text-blibli"></i>
+                        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">Panel Kontrol Target Dinamis</h2>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="auto-date-mode" onchange="applyAutoDates(true)" class="bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blibli">
+                            <option value="unique">Mode Auto: Tanggal Unik Data</option>
+                            <option value="mtd">Mode Auto: Tgl 1 s/d Max Date (MTD)</option>
+                            <option value="today">Mode Auto: Real-time Hari Ini</option>
+                        </select>
+                        <button onclick="applyAutoDates(true)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-900/30 dark:hover:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-700/50 text-[11px] font-semibold transition cursor-pointer">
+                            <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                            <span>Reset Auto</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+                    <div class="bg-amber-50/70 dark:bg-slate-800/80 border border-amber-200 dark:border-amber-700/50 rounded-xl p-3">
+                        <label class="block text-[11px] font-semibold text-amber-800 dark:text-amber-400 uppercase mb-1">Total Target Toko (Rp)</label>
+                        <input type="number" id="input-target-toko" value="400000000" step="1000000" onchange="recalculateAll()" oninput="recalculateAll()"
+                            class="w-full bg-white dark:bg-slate-900 border border-amber-300 dark:border-amber-600/50 rounded-lg px-2.5 py-1.5 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blibli">
+                    </div>
+                    <div class="bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl p-3">
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase">Hari Berjalan</label>
+                            <span id="badge-auto-hari" class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">AUTO</span>
+                        </div>
+                        <input type="number" id="input-hari-data" value="4" min="1" onchange="onManualDateEdit()" oninput="onManualDateEdit()"
+                            class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-1.5 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blibli">
+                        <p id="auto-hari-note" class="text-[10px] text-slate-400 dark:text-slate-500 mt-1 truncate">Auto dari data</p>
+                    </div>
+                    <div class="bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl p-3">
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase">Sisa Hari</label>
+                            <span id="badge-auto-sisa" class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-sky-100 text-sky-700 dark:bg-sky-900/50 dark:text-sky-300">AUTO</span>
+                        </div>
+                        <input type="number" id="input-sisa-hari" value="3" min="0" onchange="onManualDateEdit()" oninput="onManualDateEdit()"
+                            class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-1.5 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blibli">
+                        <p id="auto-sisa-note" class="text-[10px] text-slate-400 dark:text-slate-500 mt-1 truncate">Sisa akhir bulan</p>
+                    </div>
+                    <div class="bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl p-3">
+                        <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase mb-1">Total FL (Salesman)</label>
+                        <input type="number" id="input-total-fl" value="4" min="1" onchange="recalculateAll()" oninput="recalculateAll()"
+                            class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-1.5 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blibli">
+                    </div>
+                    <div class="col-span-2 sm:col-span-1 bg-blibli/10 dark:bg-blibli/20 border border-blibli/30 rounded-xl p-3 flex flex-col justify-between">
+                        <span class="block text-[11px] font-semibold text-blibli uppercase mb-1">Target per FL (Auto)</span>
+                        <div class="text-sm sm:text-base font-extrabold text-blibliDark dark:text-sky-300 truncate" id="display-target-fl">Rp 100.000.000</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Interactive Filter Bar -->
+            <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-slate-800">
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 items-end">
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400 mb-1">Salesman / FL</label>
+                        <select id="filter-fl" onchange="applyFilters()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blibli">
+                            <option value="">Semua FL</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400 mb-1">Brand</label>
+                        <select id="filter-brand" onchange="applyFilters()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blibli">
+                            <option value="">Semua Brand</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400 mb-1">Kategori</label>
+                        <select id="filter-category" onchange="applyFilters()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blibli">
+                            <option value="">Semua Kategori</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400 mb-1">Dari Tanggal</label>
+                        <input type="date" id="filter-date-start" onchange="applyFilters()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blibli">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400 mb-1">Sampai Tanggal</label>
+                        <input type="date" id="filter-date-end" onchange="applyFilters()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blibli">
+                    </div>
+                    <div>
+                        <button onclick="resetFilters()" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-xs font-semibold transition cursor-pointer">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Filter
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4 KPI Cards Row -->
+            <section class="resp-grid-kpi grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 dark:border-slate-800 border-l-4 border-l-blibli flex flex-col justify-between">
+                    <div class="flex items-center justify-between mb-2">
+                        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Actual Net Sales</p>
+                        <i data-lucide="wallet" class="w-4 h-4 text-blibli"></i>
+                    </div>
+                    <div class="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight" id="kpi-actual">Rp 0</div>
+                    <div class="flex items-center justify-between mt-3 text-xs">
+                        <span id="kpi-ach" class="px-2 py-0.5 rounded-full bg-blibli/10 text-blibli font-bold">Ach 0,0%</span>
+                        <span id="kpi-gap-actual" class="text-slate-500 dark:text-slate-400 font-medium">Gap: Rp 0</span>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 dark:border-slate-800 border-l-4 border-l-teal-500 flex flex-col justify-between">
+                    <div class="flex items-center justify-between mb-2">
+                        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Estimasi Akhir Bulan</p>
+                        <i data-lucide="trending-up" class="w-4 h-4 text-teal-500"></i>
+                    </div>
+                    <div class="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight" id="kpi-est">Rp 0</div>
+                    <div class="flex items-center justify-between mt-3 text-xs">
+                        <span id="kpi-est-ach" class="px-2 py-0.5 rounded-full bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300 font-bold">Est. Ach 0,0%</span>
+                        <span id="kpi-runrate" class="text-slate-500 dark:text-slate-400 font-medium">Run-rate: Rp 0/hr</span>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 dark:border-slate-800 border-l-4 border-l-indigo-500 flex flex-col justify-between">
+                    <div class="flex items-center justify-between mb-2">
+                        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Total Unit & Transaksi</p>
+                        <i data-lucide="shopping-bag" class="w-4 h-4 text-indigo-500"></i>
+                    </div>
+                    <div class="flex items-baseline gap-2">
+                        <span class="text-2xl font-extrabold text-slate-900 dark:text-white" id="kpi-qty">0</span>
+                        <span class="text-xs font-semibold text-slate-500">unit terjual</span>
+                    </div>
+                    <div class="flex items-center justify-between mt-3 text-xs">
+                        <span class="text-slate-600 dark:text-slate-300 font-semibold"><span id="kpi-struk">0</span> Struk</span>
+                        <span class="text-slate-500 dark:text-slate-400 font-medium">ABS: <strong id="kpi-abs" class="text-slate-800 dark:text-white">Rp 0</strong></span>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 dark:border-slate-800 border-l-4 border-l-rose-500">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Attach Rate (Basis <span id="kpi-hp-basis">0</span> HP)</p>
+                        <i data-lucide="shield-check" class="w-4 h-4 text-rose-500"></i>
+                    </div>
+                    <div class="space-y-2">
+                        <div>
+                            <div class="flex items-center justify-between text-[11px] mb-1">
+                                <span class="font-bold text-slate-700 dark:text-slate-200">Insurance <span id="kpi-qty-ins" class="font-normal text-slate-400">(0 unit)</span></span>
+                                <span class="font-extrabold text-rose-600 dark:text-rose-400" id="kpi-ar-ins">0,0%</span>
+                            </div>
+                            <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                                <div id="kpi-bar-ins" class="h-full bg-rose-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex items-center justify-between text-[11px] mb-1">
+                                <span class="font-bold text-slate-700 dark:text-slate-200">Screen <span id="kpi-qty-scrn" class="font-normal text-slate-400">(0 unit)</span></span>
+                                <span class="font-extrabold text-emerald-600 dark:text-emerald-400" id="kpi-ar-scrn">0,0%</span>
+                            </div>
+                            <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                                <div id="kpi-bar-scrn" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex items-center justify-between text-[11px] mb-1">
+                                <span class="font-bold text-slate-700 dark:text-slate-200">Provider <span id="kpi-qty-prov" class="font-normal text-slate-400">(0 unit)</span></span>
+                                <span class="font-extrabold text-indigo-600 dark:text-indigo-400" id="kpi-ar-prov">0,0%</span>
+                            </div>
+                            <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                                <div id="kpi-bar-prov" class="h-full bg-indigo-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Charts Row -->
+            <section class="resp-grid-charts grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
+                <div class="resp-col-span-2 bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 dark:border-slate-800 lg:col-span-2">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-blibli"></span> Target vs Actual per Brand / Kategori
+                        </h3>
+                        <span class="text-[11px] text-slate-400">dalam Juta Rupiah</span>
+                    </div>
+                    <div class="relative h-[270px] w-full"><canvas id="chart-brand"></canvas></div>
+                </div>
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 dark:border-slate-800">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-teal-500"></span> Tren Penjualan Harian
+                        </h3>
+                        <span class="text-[11px] text-slate-400">Net Sales</span>
+                    </div>
+                    <div class="relative h-[270px] w-full"><canvas id="chart-daily"></canvas></div>
+                </div>
+                <div class="resp-col-span-3 bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 dark:border-slate-800 lg:col-span-3">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span> Target vs Actual vs Estimasi Akhir Bulan per FL
+                        </h3>
+                        <span class="text-[11px] text-slate-400">Perbandingan performa salesman</span>
+                    </div>
+                    <div class="relative h-[270px] w-full"><canvas id="chart-fl"></canvas></div>
+                </div>
+            </section>
+
+            <!-- Tables Row -->
+            <section class="resp-grid-tables grid grid-cols-1 xl:grid-cols-12 gap-6">
+                <div class="resp-col-span-7 xl:col-span-7 bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
+                    <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-800 dark:text-white">Target & Pencapaian per Brand / Kategori</h3>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400">Edit kolom % Porsi secara langsung untuk simulasi target.</p>
+                        </div>
+                        <span id="badge-porsi-total" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">Total Porsi: 100%</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-xs text-left">
+                            <thead class="bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 uppercase text-[10px] tracking-wider">
+                                <tr>
+                                    <th class="py-3 px-4">Brand / Kategori</th>
+                                    <th class="py-3 px-2 text-center">% Porsi</th>
+                                    <th class="py-3 px-3 text-right">Target (Rp)</th>
+                                    <th class="py-3 px-3 text-right">Actual (Rp)</th>
+                                    <th class="py-3 px-2 text-center">Qty</th>
+                                    <th class="py-3 px-3 text-center">Ach %</th>
+                                    <th class="py-3 px-4 text-right">Estimasi Bln</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-brand" class="divide-y divide-slate-100 dark:divide-slate-800 font-medium"></tbody>
+                            <tfoot id="tfoot-brand" class="bg-slate-100 dark:bg-slate-800 font-extrabold text-slate-900 dark:text-white border-t-2 border-slate-200 dark:border-slate-700"></tfoot>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="resp-col-span-5 xl:col-span-5 bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col">
+                    <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800">
+                        <h3 class="text-sm font-bold text-slate-800 dark:text-white">Breakdown Add-On & Attach Rate</h3>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">Ringkasan actual penjualan Insurance, Screen Protector & Provider.</p>
+                    </div>
+                    <div class="overflow-x-auto flex-1">
+                        <table class="w-full text-xs text-left">
+                            <thead class="bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 uppercase text-[10px] tracking-wider">
+                                <tr>
+                                    <th class="py-3 px-4">Kategori Add-On</th>
+                                    <th class="py-3 px-3 text-center">Qty</th>
+                                    <th class="py-3 px-3 text-right">Net Sales</th>
+                                    <th class="py-3 px-4 text-center">Attach Rate</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-addon" class="divide-y divide-slate-100 dark:divide-slate-800 font-medium"></tbody>
+                        </table>
+                    </div>
+                    <div class="p-4 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-800">
+                        <p class="text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400 mb-2">Top Performer Add-On</p>
+                        <div class="grid grid-cols-3 gap-2 text-xs" id="addon-highlights"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Table 3: Performa FL Lengkap -->
+            <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
+                <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-800 dark:text-white">Target, Actual, Estimasi & Attach Rate per FL (Salesman)</h3>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">Ranking otomatis berdasarkan pencapaian Net Sales tertinggi.</p>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs text-left">
+                        <thead class="bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 uppercase text-[10px] tracking-wider">
+                            <tr>
+                                <th class="py-3 px-4">Salesman / FL</th>
+                                <th class="py-3 px-3 text-right">Target FL</th>
+                                <th class="py-3 px-3 text-right">Actual Net</th>
+                                <th class="py-3 px-3 text-center">Ach %</th>
+                                <th class="py-3 px-3 text-right">Estimasi Bln</th>
+                                <th class="py-3 px-3 text-center">Est. Ach %</th>
+                                <th class="py-3 px-2 text-center">HP</th>
+                                <th class="py-3 px-2 text-center">INS</th>
+                                <th class="py-3 px-2 text-center">SCRN</th>
+                                <th class="py-3 px-2 text-center">PROV</th>
+                                <th class="py-3 px-2 text-center">AR INS %</th>
+                                <th class="py-3 px-2 text-center">AR SCRN %</th>
+                                <th class="py-3 px-4 text-center">AR PROV %</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-fl" class="divide-y divide-slate-100 dark:divide-slate-800 font-medium"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Top 5 Product Device by Quantity -->
+            <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 dark:border-slate-800">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg bg-amber-500/10 text-amber-500 flex items-center justify-center">
+                                <i data-lucide="trophy" class="w-4 h-4"></i>
+                            </span>
+                            Top 5 Product Device by Quantity
+                        </h3>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Produk kategori DEVICE dengan penjualan unit tertinggi (diurutkan berdasarkan Qty & Net Sales).</p>
+                    </div>
+                    <span id="badge-top-devices-count" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-blibli/10 text-blibli">0 Device</span>
+                </div>
+                <div id="top-devices-container" class="space-y-3">
+                    <div class="py-6 text-center text-xs text-slate-400">Belum ada data device.</div>
+                </div>
+            </section>
+
+        </main>
+
+        <footer class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400 dark:text-slate-500">
+            Dashboard Interaktif Blibli Store - Karawang Central Plaza • Pemrosesan data 100% lokal di browser (aman & privat).
+        </footer>
+
     </div>
-  </div>
 
-  <!-- Bulk Input Modal -->
-  <div id="bulk-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-md w-full p-5 shadow-2xl">
-      <div class="flex items-center justify-between mb-2">
-        <h3 class="text-sm font-bold text-slate-900 dark:text-white">Bulk Input Actual Sales</h3>
-        <button type="button" onclick="closeBulkModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xl font-bold leading-none cursor-pointer">&times;</button>
-      </div>
-      <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">
-        Tempel data per baris dengan format <code class="font-mono bg-slate-100 dark:bg-slate-800 px-1 rounded">1: 110000000</code> atau <code class="font-mono bg-slate-100 dark:bg-slate-800 px-1 rounded">2027-01-01, 110000000</code>.
-      </p>
-      <textarea
-        id="bulk-textarea"
-        rows="8"
-        placeholder="1: 112500000&#10;2: 94000000&#10;2027-01-03, 76500000&#10;2027-01-04, 61200000"
-        class="w-full p-3 text-xs font-mono rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blibli-500 mb-3"
-      ></textarea>
-      <div class="flex items-center justify-end gap-2">
-        <button type="button" onclick="closeBulkModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">
-          Batal
-        </button>
-        <button type="button" onclick="applyBulkActualSales()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-blibli-500 hover:bg-blibli-600 text-white transition cursor-pointer">
-          Simpan Semua
-        </button>
-      </div>
+    <!-- Offscreen Poster Card for PNG Export (Clean Inline Styles for html2canvas) -->
+    <div id="png-poster-card" style="
+        position: fixed; left: -9999px; top: 0; width: 760px;
+        background: #f8fafc; color: #0f172a; padding: 28px;
+        font-family: 'Inter', Arial, sans-serif; border-radius: 24px;
+    ">
+        <!-- Header -->
+        <div style="background: #0f172a; color: #ffffff; padding: 22px 24px; border-radius: 18px; border-bottom: 4px solid #0095da; margin-bottom: 18px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;">
+                <div>
+                    <div style="font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #38bdf8; font-weight: 700;">Blibli Store • Karawang Central Plaza</div>
+                    <div style="font-size: 24px; font-weight: 800; margin-top: 4px;">Ringkasan Pencapaian Toko & FL</div>
+                </div>
+                <div style="text-align: right;">
+                    <div id="poster-period" style="background: rgba(0,149,218,0.22); color: #7dd3fc; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;">Periode</div>
+                    <div id="poster-days" style="font-size: 11px; color: #cbd5e1; margin-top: 6px;">Hari jalan • Sisa hari</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Store KPI Summary -->
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px;">
+            <div style="background: #ffffff; border: 1px solid #e2e8f0; border-left: 5px solid #0095da; border-radius: 14px; padding: 14px 16px;">
+                <div style="font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase;">Actual Net Sales</div>
+                <div id="poster-actual" style="font-size: 22px; font-weight: 800; color: #0f172a; margin-top: 4px;">Rp 0</div>
+                <div id="poster-target-sub" style="font-size: 11px; color: #475569; margin-top: 4px;">Target: Rp 0</div>
+            </div>
+            <div style="background: #ffffff; border: 1px solid #e2e8f0; border-left: 5px solid #16a34a; border-radius: 14px; padding: 14px 16px;">
+                <div style="font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase;">Pencapaian Toko</div>
+                <div id="poster-ach" style="font-size: 22px; font-weight: 800; color: #15803d; margin-top: 4px;">0,0%</div>
+                <div id="poster-gap" style="font-size: 11px; color: #475569; margin-top: 4px;">Gap: Rp 0</div>
+            </div>
+            <div style="background: #ffffff; border: 1px solid #e2e8f0; border-left: 5px solid #0d9488; border-radius: 14px; padding: 14px 16px;">
+                <div style="font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase;">Estimasi Akhir Bulan</div>
+                <div id="poster-est" style="font-size: 22px; font-weight: 800; color: #0f766e; margin-top: 4px;">Rp 0</div>
+                <div id="poster-est-sub" style="font-size: 11px; color: #475569; margin-top: 4px;">Est. Ach 0,0%</div>
+            </div>
+        </div>
+
+        <!-- Attach Rate Strip -->
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px;">
+            <div style="background: #fff1f2; border: 1px solid #fecdd3; border-radius: 12px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <div style="font-size: 11px; font-weight: 700; color: #be123c;">Insurance</div>
+                    <div id="poster-qty-ins" style="font-size: 11px; color: #881337;">0 unit</div>
+                </div>
+                <div id="poster-ar-ins" style="font-size: 18px; font-weight: 800; color: #e11d48;">0,0%</div>
+            </div>
+            <div style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 12px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <div style="font-size: 11px; font-weight: 700; color: #047857;">Screen</div>
+                    <div id="poster-qty-scrn" style="font-size: 11px; color: #064e3b;">0 unit</div>
+                </div>
+                <div id="poster-ar-scrn" style="font-size: 18px; font-weight: 800; color: #059669;">0,0%</div>
+            </div>
+            <div style="background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 12px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <div style="font-size: 11px; font-weight: 700; color: #4338ca;">Provider</div>
+                    <div id="poster-qty-prov" style="font-size: 11px; color: #312e81;">0 unit</div>
+                </div>
+                <div id="poster-ar-prov" style="font-size: 18px; font-weight: 800; color: #4f46e5;">0,0%</div>
+            </div>
+        </div>
+
+        <!-- FL Section -->
+        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 16px 18px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <div style="font-size: 15px; font-weight: 800; color: #0f172a;">Peringkat & Pencapaian FL</div>
+                <div id="poster-fl-meta" style="font-size: 11px; font-weight: 600; color: #64748b;">Target/FL: Rp 0</div>
+            </div>
+            <div id="poster-fl-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
+        </div>
+
+        <!-- Footer -->
+        <div style="margin-top: 14px; display: flex; justify-content: space-between; font-size: 11px; color: #64748b; padding: 0 4px;">
+            <span id="poster-generated">Dibuat: -</span>
+            <span>Blibli Store KCP Dashboard</span>
+        </div>
     </div>
-  </div>
 
-  <!-- Main Wrapper -->
-  <div id="app-wrapper" class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 transition-all duration-300">
-
-    <!-- ================= HEADER & CONTROLS ================= -->
-    <header class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 mb-5 shadow-sm">
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div class="flex items-start sm:items-center gap-3.5">
-          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blibli-500 to-blibli-700 flex items-center justify-center text-white font-extrabold text-xl shadow-md shadow-blibli-500/25 shrink-0">
-            B
-          </div>
-          <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-                Blibli Store Karawang Central Plaza
-              </h1>
-              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blibli-50 text-blibli-600 dark:bg-blibli-500/15 dark:text-blibli-100 border border-blibli-100 dark:border-blibli-500/30">
-                SL: Ikbal Filano
-              </span>
-            </div>
-            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-              Target Januari 2027: <span class="font-bold text-slate-800 dark:text-slate-200">Rp2.200.000.000</span> • Bobot 1.0x / 1.5x / 1.8x
-            </p>
-          </div>
-        </div>
-
-        <!-- Primary Action Buttons -->
-        <div class="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onclick="openBulkModal()"
-            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer"
-          >
-            Bulk Input
-          </button>
-
-          <button
-            type="button"
-            onclick="fillSampleActualSales()"
-            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer"
-          >
-            Isi Contoh Data
-          </button>
-
-          <button
-            type="button"
-            onclick="resetAllActualSales()"
-            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/50 transition cursor-pointer"
-          >
-            Reset Data
-          </button>
-
-          <button
-            id="btn-toggle-view"
-            type="button"
-            onclick="toggleViewMode()"
-            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer"
-          >
-            <svg class="w-4 h-4 text-slate-600 dark:text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
-              <line x1="12" y1="18" x2="12.01" y2="18"></line>
-            </svg>
-            <span id="label-view-mode">Mode Mobile</span>
-          </button>
-
-          <button
-            id="btn-toggle-theme"
-            type="button"
-            onclick="toggleTheme()"
-            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer"
-          >
-            <svg id="icon-sun" class="w-4 h-4 hidden text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="5"></circle>
-              <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
-            </svg>
-            <svg id="icon-moon" class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-            </svg>
-            <span id="label-theme">Dark</span>
-          </button>
-
-          <button
-            id="btn-export-png"
-            type="button"
-            onclick="exportSummaryPNG()"
-            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-blibli-500 hover:bg-blibli-600 text-white shadow-sm shadow-blibli-500/30 transition cursor-pointer"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
-            </svg>
-            <span>Export PNG</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Filter Chips & Reference Date Bar -->
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mt-4 pt-4 border-t border-slate-100 dark:border-slate-800">
-        <div class="flex flex-wrap gap-1.5" id="filter-chips">
-          <button type="button" data-filter="all" onclick="setFilter('all')" class="filter-chip px-3 py-1.5 rounded-lg text-xs font-semibold bg-blibli-500 text-white transition cursor-pointer">
-            Semua Hari
-          </button>
-          <button type="button" data-filter="weekday" onclick="setFilter('weekday')" class="filter-chip px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">
-            Weekday (19)
-          </button>
-          <button type="button" data-filter="weekend" onclick="setFilter('weekend')" class="filter-chip px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-500/25 transition cursor-pointer">
-            Weekend (10)
-          </button>
-          <button type="button" data-filter="holiday" onclick="setFilter('holiday')" class="filter-chip px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-500/25 transition cursor-pointer">
-            Libur Nasional (2)
-          </button>
-        </div>
-
-        <div class="flex items-center gap-2.5 text-xs">
-          <label for="input-sim-date" class="font-semibold text-slate-500 dark:text-slate-400 shrink-0">Acuan Tanggal:</label>
-          <select
-            id="input-sim-date"
-            class="px-3 py-1.5 text-xs font-bold rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blibli-500 cursor-pointer"
-          ></select>
-          <span id="filled-days-badge" class="hidden sm:inline-block text-[11px] font-bold px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300 shrink-0">
-            0/31 terisi
-          </span>
-        </div>
-      </div>
-    </header>
-
-    <!-- ================= CAPTURE AREA (EXPORT PNG) ================= -->
-    <div id="export-summary-area" class="space-y-5 bg-slate-50 dark:bg-slate-950 rounded-2xl p-0.5">
-
-      <!-- TOP 4 KPI SUMMARY CARDS -->
-      <section id="summary-card" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
-        <!-- 1. Total Actual Sales -->
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex flex-col justify-between">
-          <div class="flex items-center justify-between gap-2 mb-2">
-            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Total Actual Sales</span>
-            <span id="kpi-ach-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-              0,0%
-            </span>
-          </div>
-          <div>
-            <div id="kpi-total-actual" class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white tabular-nums">
-              Rp0
-            </div>
-            <p id="kpi-total-actual-desc" class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              dari Target Rp2.200.000.000
-            </p>
-          </div>
-        </div>
-
-        <!-- 2. Target Kumulatif s.d. Hari Ini -->
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex flex-col justify-between">
-          <div class="flex items-center justify-between gap-2 mb-2">
-            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Target Kumulatif s.d. Hari Ini</span>
-            <span id="kpi-cum-cutoff-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blibli-50 text-blibli-600 dark:bg-blibli-500/15 dark:text-blibli-300 shrink-0">
-              s.d. 1 Jan
-            </span>
-          </div>
-          <div>
-            <div id="kpi-cum-target" class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white tabular-nums">
-              Rp105.330.000
-            </div>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              Bobot Kumulatif • Total 37,6 unit
-            </p>
-          </div>
-        </div>
-
-        <!-- 3. Gap vs Target -->
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex flex-col justify-between">
-          <div class="flex items-center justify-between gap-2 mb-2">
-            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Gap vs Target</span>
-            <span id="kpi-gap-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300">
-              Behind
-            </span>
-          </div>
-          <div>
-            <div id="kpi-gap-value" class="text-xl sm:text-2xl font-extrabold tracking-tight text-rose-600 dark:text-rose-400 tabular-nums">
-              -Rp105.330.000
-            </div>
-            <p id="kpi-cum-compare" class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              Act: 0,0 jt vs Tgt: 105,3 jt
-            </p>
-          </div>
-        </div>
-
-        <!-- 4. Sisa Target & Required Daily Pace -->
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex flex-col justify-between">
-          <div class="flex items-center justify-between gap-2 mb-2">
-            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Sisa Target &amp; Daily Pace</span>
-            <span id="kpi-rem-days-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 shrink-0">
-              30 hr lagi
-            </span>
-          </div>
-          <div>
-            <div id="kpi-rem-pace" class="text-xl sm:text-2xl font-extrabold tracking-tight text-blibli-600 dark:text-blibli-400 tabular-nums">
-              Rp73.333.333
-            </div>
-            <p id="kpi-rem-total" class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              Sisa Rp2.200.000.000 bulan ini
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <!-- ================= MAIN WORKSPACE: CALENDAR + DETAIL PANEL ================= -->
-      <div class="grid grid-cols-1 xl:grid-cols-4 gap-5 items-start">
-
-        <!-- LEFT: MONTHLY CALENDAR GRID (3 cols on xl) -->
-        <section class="xl:col-span-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-            <div>
-              <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-blibli-500"></span>
-                Kalender Target &amp; Actual Sales — Januari 2027
-              </h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400">
-                1 Jan 2027 (Jumat) s.d. 31 Jan 2027 (Minggu) • Klik tanggal untuk input Actual Sales.
-              </p>
-            </div>
-          </div>
-
-          <!-- Horizontal scroll wrapper for small viewports -->
-          <div class="overflow-x-auto pb-1">
-            <div class="min-w-[660px]">
-              <!-- Day Names Header (Senin - Minggu) -->
-              <div class="grid grid-cols-7 gap-2 mb-2 text-center text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                <div class="py-1">Senin</div>
-                <div class="py-1">Selasa</div>
-                <div class="py-1">Rabu</div>
-                <div class="py-1">Kamis</div>
-                <div class="py-1">Jumat</div>
-                <div class="py-1 text-indigo-600 dark:text-indigo-400">Sabtu</div>
-                <div class="py-1 text-indigo-600 dark:text-indigo-400">Minggu</div>
-              </div>
-
-              <!-- Calendar Cells Grid -->
-              <div id="calendar-grid" class="grid grid-cols-7 gap-2">
-                <!-- Populated by JavaScript -->
-              </div>
-            </div>
-          </div>
-
-          <!-- Legend -->
-          <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
-                <div class="flex items-center gap-2">
-                  <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
-                  <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">WD • 19 hr (1.0x)</span>
-                </div>
-                <span class="text-xs font-bold text-slate-900 dark:text-white tabular-nums">58,5 jt/hr</span>
-              </div>
-
-              <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-indigo-50/70 dark:bg-indigo-500/10 border border-indigo-200/70 dark:border-indigo-500/30">
-                <div class="flex items-center gap-2">
-                  <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
-                  <span class="text-xs font-semibold text-indigo-800 dark:text-indigo-200">WE • 10 hr (1.5x)</span>
-                </div>
-                <span class="text-xs font-bold text-indigo-900 dark:text-indigo-100 tabular-nums">87,8 jt/hr</span>
-              </div>
-
-              <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-rose-50/70 dark:bg-rose-500/10 border border-rose-200/70 dark:border-rose-500/30">
-                <div class="flex items-center gap-2">
-                  <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
-                  <span class="text-xs font-semibold text-rose-800 dark:text-rose-200">LIBUR • 2 hr (1.8x)</span>
-                </div>
-                <span class="text-xs font-bold text-rose-900 dark:text-rose-100 tabular-nums">105,3 jt/hr</span>
-              </div>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-4 text-[11px] text-slate-500 dark:text-slate-400 px-1">
-              <span class="font-semibold text-slate-600 dark:text-slate-300">Achievement:</span>
-              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span> &ge; 100%</span>
-              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500"></span> 80% – 99%</span>
-              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500"></span> &lt; 80%</span>
-              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-slate-300 dark:bg-slate-600"></span> Belum diisi</span>
-            </div>
-          </div>
-        </section>
-
-        <!-- RIGHT: DAY DETAIL & ACTUAL SALES INPUT PANEL -->
-        <aside class="xl:col-span-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
-          <div class="flex items-start justify-between gap-2 mb-3">
-            <div>
-              <h3 id="detail-date-title" class="text-base font-extrabold text-slate-900 dark:text-white">
-                1 Januari 2027
-              </h3>
-              <p id="detail-day-subtitle" class="text-xs text-slate-500 dark:text-slate-400">
-                Jumat • Tahun Baru 2027
-              </p>
-            </div>
-            <span id="detail-type-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300 shrink-0">
-              LIBUR • 1.8x
-            </span>
-          </div>
-
-          <div class="space-y-2.5 text-xs">
-            <!-- Daily Target -->
-            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-              <span class="text-slate-500 dark:text-slate-400">Target Harian</span>
-              <span id="detail-daily-target" class="font-extrabold text-sm text-slate-900 dark:text-white tabular-nums">Rp105.330.000</span>
-            </div>
-
-            <!-- Actual Sales Input Box -->
-            <div class="p-3 rounded-xl bg-blibli-50/70 dark:bg-blibli-500/10 border border-blibli-100 dark:border-blibli-500/30">
-              <label for="input-daily-actual" class="block text-[11px] font-bold text-blibli-700 dark:text-blibli-200 mb-1.5">
-                Actual Sales Hari Ini (Rp)
-              </label>
-              <div class="relative mb-2">
-                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">Rp</span>
-                <input
-                  id="input-daily-actual"
-                  type="text"
-                  inputmode="numeric"
-                  placeholder="Contoh: 112.000.000"
-                  class="w-full pl-9 pr-3 py-2 text-xs font-bold rounded-lg border border-blibli-200 dark:border-blibli-500/40 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blibli-500"
-                />
-              </div>
-
-              <!-- Quick Preset Buttons -->
-              <div class="grid grid-cols-3 gap-1.5 mb-2.5">
-                <button
-                  type="button"
-                  onclick="addPresetAmount(10_000_000)"
-                  class="py-1 rounded-md text-[10px] font-bold bg-white dark:bg-slate-800 border border-blibli-200/80 dark:border-blibli-500/30 text-blibli-700 dark:text-blibli-200 hover:bg-blibli-50 dark:hover:bg-blibli-500/20 transition cursor-pointer"
-                >
-                  +10 jt
-                </button>
-                <button
-                  type="button"
-                  onclick="addPresetAmount(50_000_000)"
-                  class="py-1 rounded-md text-[10px] font-bold bg-white dark:bg-slate-800 border border-blibli-200/80 dark:border-blibli-500/30 text-blibli-700 dark:text-blibli-200 hover:bg-blibli-50 dark:hover:bg-blibli-500/20 transition cursor-pointer"
-                >
-                  +50 jt
-                </button>
-                <button
-                  type="button"
-                  onclick="setPresetToTarget()"
-                  class="py-1 rounded-md text-[10px] font-bold bg-white dark:bg-slate-800 border border-emerald-300 dark:border-emerald-600/50 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-500/20 transition cursor-pointer"
-                >
-                  = Target
-                </button>
-              </div>
-
-              <div class="flex items-center gap-2">
-                <button
-                  type="button"
-                  onclick="saveCurrentDayActual()"
-                  class="flex-1 py-1.5 px-3 rounded-lg text-[11px] font-bold bg-blibli-500 hover:bg-blibli-600 text-white transition cursor-pointer"
-                >
-                  Simpan
-                </button>
-                <button
-                  type="button"
-                  onclick="clearCurrentDayActual()"
-                  class="py-1.5 px-3 rounded-lg text-[11px] font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer"
-                >
-                  Hapus
-                </button>
-              </div>
-            </div>
-
-            <!-- Variance (Gap Rp & %) -->
-            <div class="grid grid-cols-2 gap-2">
-              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-                <div class="text-[10px] text-slate-500 dark:text-slate-400 mb-0.5">Variance (Rp)</div>
-                <div id="detail-daily-variance" class="font-bold text-xs text-slate-700 dark:text-slate-200 tabular-nums">-</div>
-              </div>
-              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-                <div class="text-[10px] text-slate-500 dark:text-slate-400 mb-0.5">Achievement (%)</div>
-                <div id="detail-daily-ach" class="font-bold text-xs text-slate-700 dark:text-slate-200 tabular-nums">-</div>
-              </div>
-            </div>
-
-            <!-- Cumulative Target & Actual -->
-            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-              <span class="text-slate-500 dark:text-slate-400">Kumulatif Target</span>
-              <span id="detail-cum-target" class="font-bold text-slate-800 dark:text-slate-100 tabular-nums">Rp105.330.000</span>
-            </div>
-
-            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-              <span class="text-slate-500 dark:text-slate-400">Kumulatif Actual</span>
-              <span id="detail-cum-actual" class="font-bold text-blibli-600 dark:text-blibli-400 tabular-nums">Rp0</span>
-            </div>
-
-            <!-- Cumulative Progress Bar -->
-            <div class="pt-1">
-              <div class="flex justify-between text-[11px] text-slate-500 dark:text-slate-400 mb-1">
-                <span>Pacing Kumulatif s.d. Hari Ini</span>
-                <span id="detail-cum-pct" class="font-semibold text-slate-700 dark:text-slate-200">0,0%</span>
-              </div>
-              <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                <div id="detail-cum-bar" class="h-full bg-blibli-500 rounded-full transition-all duration-300" style="width: 0%"></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Navigation Prev/Next Day -->
-          <div class="flex items-center gap-2 mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
-            <button
-              type="button"
-              onclick="stepDay(-1)"
-              class="flex-1 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer"
-            >
-              ← Sebelumnya
-            </button>
-            <button
-              type="button"
-              onclick="stepDay(1)"
-              class="flex-1 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer"
-            >
-              Berikutnya →
-            </button>
-          </div>
-        </aside>
-
-      </div>
-    </div> <!-- End Export PNG Area -->
-
-    <!-- Footer -->
-    <footer class="text-center text-xs text-slate-400 dark:text-slate-500 py-6 mt-2">
-      Blibli Store Karawang Central Plaza • Dashboard Kalender Target &amp; Actual Sales Januari 2027 • Store Leader: Ikbal Filano
-    </footer>
-
-  </div>
-
-  <!-- ================= JAVASCRIPT LOGIC ================= -->
-  <script>
-    const MONTHLY_TARGET = 2_200_000_000;
-    const STORAGE_KEY = "blibli_kcp_actual_sales_jan2027_v3";
-    const TODAY_DAY = 1; // Jan 1, 2027
-
-    // Weighted daily targets summing EXACTLY to Rp2.200.000.000
-    const EXACT_TARGETS = {
-      weekday: 58_510_000,  // 19 * 58.510.000 = 1.111.690.000
-      weekend: 87_765_000,  // 10 * 87.765.000 =   877.650.000
-      holiday: 105_330_000  //  2 * 105.330.000 =  210.660.000
-    };
-
-    const HOLIDAYS = {
-      1: "Tahun Baru 2027",
-      5: "Isra Mikraj"
-    };
-
-    const DAY_NAMES = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
-    // Leading filler days: Jan 1, 2027 is Friday -> Mon-Thu are 28-31 Dec 2026
-    const FILLER_DAYS = [28, 29, 30, 31];
-
-    const state = {
-      selectedDay: TODAY_DAY,
-      actualSalesMap: {},
-      activeFilter: 'all',
-      isMobileView: false,
-      schedule: []
-    };
-
-    function formatIDR(num) {
-      return "Rp" + Math.round(num).toLocaleString("id-ID");
-    }
-
-    function formatShortJt(num) {
-      const jt = num / 1_000_000;
-      return jt.toFixed(1).replace(".", ",") + " jt";
-    }
-
-    function formatInputNumber(num) {
-      if (!num || num <= 0) return "";
-      return Math.round(num).toLocaleString("id-ID");
-    }
-
-    function parseInputNumber(str) {
-      const digits = String(str || "").replace(/[^\d]/g, "");
-      return digits ? Number(digits) : 0;
-    }
-
-    function showToast(msg) {
-      const toast = document.getElementById("toast");
-      document.getElementById("toast-message").textContent = msg;
-      toast.classList.remove("hidden");
-      requestAnimationFrame(() => {
-        toast.classList.remove("translate-y-2", "opacity-0");
-      });
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => {
-        toast.classList.add("translate-y-2", "opacity-0");
-        setTimeout(() => toast.classList.add("hidden"), 300);
-      }, 2600);
-    }
-
-    function buildSchedule() {
-      const rows = [];
-      let cumulative = 0;
-      for (let d = 1; d <= 31; d++) {
-        const date = new Date(2027, 0, d);
-        const dow = date.getDay(); // 0 = Minggu, 6 = Sabtu
-        const holidayName = HOLIDAYS[d] || null;
-        let type = "weekday";
-        let badgeLabel = "WD";
-        let weight = 1.0;
-
-        if (holidayName) {
-          type = "holiday";
-          badgeLabel = "LIBUR";
-          weight = 1.8;
-        } else if (dow === 0 || dow === 6) {
-          type = "weekend";
-          badgeLabel = "WE";
-          weight = 1.5;
+    <script>
+        if (typeof ChartDataLabels !== 'undefined') {
+            Chart.register(ChartDataLabels);
         }
 
-        const dailyTarget = EXACT_TARGETS[type];
-        cumulative += dailyTarget;
-        rows.push({
-          day: d,
-          dayName: DAY_NAMES[dow],
-          type,
-          badgeLabel,
-          holidayName,
-          weight,
-          dailyTarget,
-          cumulative
-        });
-      }
-      return rows;
-    }
+        let rawData = [];
+        let filteredData = [];
 
-    function populateDateSelect() {
-      const sel = document.getElementById("input-sim-date");
-      sel.innerHTML = state.schedule.map(r => {
-        const tag = r.holidayName ? ` — ${r.holidayName}` : (r.type === "weekend" ? " (WE)" : "");
-        return `<option value="${r.day}">${r.day} Jan — ${r.dayName}${tag}</option>`;
-      }).join("");
-      sel.value = String(state.selectedDay);
-    }
+        const DEFAULT_PORSI = {
+            'Acc': 1, 'Apple': 64, 'Huawei': 4, 'Infinix': 1, 'Oppo': 3,
+            'Samsung': 21, 'Vivo': 1, 'Xiaomi': 3, 'Insurance': 1, 'Provider': 1
+        };
 
-    function loadActualSales() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === "object") {
-            state.actualSalesMap = parsed;
-          }
-        }
-      } catch (e) {
-        console.warn("Gagal memuat localStorage:", e);
-      }
-    }
+        let targetPorsi = { ...DEFAULT_PORSI };
+        const TARGET_GROUPS = Object.keys(DEFAULT_PORSI);
 
-    function persistActualSales() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.actualSalesMap));
-      } catch (e) {
-        console.warn("Gagal menyimpan localStorage:", e);
-      }
-    }
+        let chartBrand = null;
+        let chartDaily = null;
+        let chartFL = null;
 
-    function getTotalActual() {
-      let sum = 0;
-      let count = 0;
-      let lastFilledDay = 0;
-      for (let d = 1; d <= 31; d++) {
-        const val = Number(state.actualSalesMap[d] || 0);
-        if (val > 0) {
-          sum += val;
-          count++;
-          lastFilledDay = d;
-        }
-      }
-      return { sum, count, lastFilledDay };
-    }
+        const fmtRp = (num) => {
+            const val = Math.round(num || 0);
+            const sign = val < 0 ? '-' : '';
+            return sign + 'Rp ' + Math.abs(val).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        };
+        const fmtPct = (num) => (num || 0).toFixed(1).replace('.', ',') + '%';
+        const fmtJtShort = (val) => {
+            if (!val || val <= 0) return '';
+            if (val >= 10) return Math.round(val) + 'Jt';
+            return val.toFixed(1).replace('.', ',') + 'Jt';
+        };
 
-    function getCumulativeActualUpTo(day) {
-      let sum = 0;
-      for (let d = 1; d <= day; d++) {
-        sum += Number(state.actualSalesMap[d] || 0);
-      }
-      return sum;
-    }
-
-    function renderKPIs() {
-      const { sum: totalActual, count: filledCount, lastFilledDay } = getTotalActual();
-      const cutoffDay = lastFilledDay > 0 ? Math.max(lastFilledDay, state.selectedDay) : state.selectedDay;
-      const cutoffRow = state.schedule.find(r => r.day === cutoffDay) || state.schedule[0];
-      const overallAch = (totalActual / MONTHLY_TARGET) * 100;
-
-      document.getElementById("filled-days-badge").textContent = `${filledCount}/31 terisi`;
-
-      // 1. Total Actual Sales
-      document.getElementById("kpi-total-actual").textContent = formatIDR(totalActual);
-      document.getElementById("kpi-total-actual-desc").textContent = `dari Target Rp2.200.000.000 (${filledCount} hari)`;
-
-      const achBadgeEl = document.getElementById("kpi-ach-badge");
-      achBadgeEl.textContent = `${overallAch.toFixed(1).replace('.', ',')}%`;
-      achBadgeEl.className = overallAch >= 100
-        ? "text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300"
-        : (totalActual > 0
-            ? "text-[11px] font-bold px-2 py-0.5 rounded-full bg-blibli-50 text-blibli-600 dark:bg-blibli-500/20 dark:text-blibli-300"
-            : "text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300");
-
-      // 2. Target Kumulatif s.d. Hari Ini
-      document.getElementById("kpi-cum-cutoff-badge").textContent = `s.d. ${cutoffDay} Jan`;
-      document.getElementById("kpi-cum-target").textContent = formatIDR(cutoffRow.cumulative);
-
-      // 3. Gap vs Target
-      const gap = totalActual - cutoffRow.cumulative;
-      const gapValEl = document.getElementById("kpi-gap-value");
-      const gapBadgeEl = document.getElementById("kpi-gap-badge");
-
-      if (gap >= 0) {
-        gapValEl.textContent = "+" + formatIDR(gap);
-        gapValEl.className = "text-xl sm:text-2xl font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400 tabular-nums";
-        gapBadgeEl.textContent = "On Track";
-        gapBadgeEl.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300";
-      } else {
-        gapValEl.textContent = "-" + formatIDR(Math.abs(gap));
-        gapValEl.className = "text-xl sm:text-2xl font-extrabold tracking-tight text-rose-600 dark:text-rose-400 tabular-nums";
-        gapBadgeEl.textContent = "Behind";
-        gapBadgeEl.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300";
-      }
-      document.getElementById("kpi-cum-compare").textContent =
-        `Act: ${formatShortJt(totalActual)} vs Tgt: ${formatShortJt(cutoffRow.cumulative)}`;
-
-      // 4. Sisa Target & Required Daily Pace
-      const remainingDays = Math.max(0, 31 - cutoffDay);
-      const remainingTarget = Math.max(0, MONTHLY_TARGET - totalActual);
-      const pace = remainingTarget / Math.max(1, remainingDays);
-
-      document.getElementById("kpi-rem-days-badge").textContent = remainingDays > 0 ? `${remainingDays} hr lagi` : "Hari Terakhir";
-      document.getElementById("kpi-rem-pace").textContent = remainingTarget === 0 ? "Target Tercapai!" : formatIDR(pace);
-      document.getElementById("kpi-rem-total").textContent = remainingTarget === 0
-        ? "100% target bulan tercapai"
-        : `Sisa ${formatIDR(remainingTarget)} bulan ini`;
-    }
-
-    function renderCalendar() {
-      const grid = document.getElementById("calendar-grid");
-      const cells = [];
-
-      // Leading filler cells for Mon-Thu (28-31 Dec 2026)
-      FILLER_DAYS.forEach(d => {
-        cells.push(`
-          <div class="rounded-xl p-2.5 min-h-[118px] bg-slate-50/70 dark:bg-slate-900/40 border border-dashed border-slate-200 dark:border-slate-800 opacity-45 flex flex-col justify-between">
-            <span class="text-xs font-semibold text-slate-400">${d} Des</span>
-            <span class="text-[10px] text-slate-400">Des 2026</span>
-          </div>
-        `);
-      });
-
-      state.schedule.forEach(r => {
-        const isSelected = r.day === state.selectedDay;
-        const isToday = r.day === TODAY_DAY;
-        const isFilteredOut = state.activeFilter !== 'all' && r.type !== state.activeFilter;
-        const actual = Number(state.actualSalesMap[r.day] || 0);
-        const achPct = actual > 0 ? (actual / r.dailyTarget) * 100 : 0;
-
-        let cardBg = "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-blibli-500/60";
-        let tagStyle = "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300";
-
-        if (r.type === "weekend") {
-          cardBg = "bg-indigo-50/65 dark:bg-indigo-950/35 border-indigo-200/80 dark:border-indigo-800/60 hover:border-indigo-400";
-          tagStyle = "bg-indigo-100 text-indigo-700 dark:bg-indigo-500/25 dark:text-indigo-200";
-        } else if (r.type === "holiday") {
-          cardBg = "bg-rose-50/80 dark:bg-rose-950/35 border-rose-200 dark:border-rose-800/60 hover:border-rose-400";
-          tagStyle = "bg-rose-100 text-rose-700 dark:bg-rose-500/25 dark:text-rose-200";
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-navy text-white border border-blibli'
+            };
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
+            el.innerHTML = `<span>${message}</span>`;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(10px)';
+                setTimeout(() => el.remove(), 300);
+            }, 3500);
         }
 
-        // Achievement colors: Green >= 100%, Amber 80-99%, Red < 80%
-        let achBarClass = "bg-slate-200 dark:bg-slate-700";
-        let achTextClass = "text-slate-400 dark:text-slate-500";
-        let achBadgeHtml = `<span class="text-[9px] font-medium text-slate-400">-</span>`;
-
-        if (actual > 0) {
-          if (achPct >= 100) {
-            achBarClass = "bg-emerald-500";
-            achTextClass = "text-emerald-600 dark:text-emerald-400";
-            achBadgeHtml = `<span class="text-[9px] font-bold px-1 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">${achPct.toFixed(0)}%</span>`;
-          } else if (achPct >= 80) {
-            achBarClass = "bg-amber-500";
-            achTextClass = "text-amber-600 dark:text-amber-400";
-            achBadgeHtml = `<span class="text-[9px] font-bold px-1 rounded bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300">${achPct.toFixed(0)}%</span>`;
-          } else {
-            achBarClass = "bg-rose-500";
-            achTextClass = "text-rose-600 dark:text-rose-400";
-            achBadgeHtml = `<span class="text-[9px] font-bold px-1 rounded bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300">${achPct.toFixed(0)}%</span>`;
-          }
-        }
-
-        const selectedClass = isSelected ? "cell-selected border-blibli-500 dark:border-blibli-500 z-10" : (isToday ? "cell-today" : "");
-        const dimClass = isFilteredOut ? "opacity-25 scale-[0.98]" : "opacity-100";
-
-        cells.push(`
-          <button
-            type="button"
-            onclick="selectDay(${r.day})"
-            class="text-left rounded-xl p-2.5 min-h-[118px] border transition-all duration-200 flex flex-col justify-between cursor-pointer ${cardBg} ${selectedClass} ${dimClass}"
-          >
-            <div class="flex items-start justify-between gap-1 w-full">
-              <span class="text-sm font-extrabold ${isSelected ? 'text-blibli-600 dark:text-blibli-400' : 'text-slate-900 dark:text-white'}">
-                ${r.day}
-              </span>
-              <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-md whitespace-nowrap ${tagStyle}">
-                ${r.badgeLabel}
-              </span>
-            </div>
-
-            <div class="my-1 w-full space-y-0.5">
-              ${r.holidayName
-                ? `<div class="text-[9px] font-bold text-rose-600 dark:text-rose-300 truncate">${r.holidayName}</div>`
-                : `<div class="text-[9px] font-medium text-slate-400 dark:text-slate-500 truncate">${r.weight.toFixed(1)}x</div>`
-              }
-              <div class="text-[11px] font-semibold text-slate-700 dark:text-slate-300 tabular-nums leading-tight">
-                T: ${formatShortJt(r.dailyTarget)}
-              </div>
-              <div class="flex items-center justify-between gap-1 pt-0.5">
-                <span class="text-[11px] font-extrabold tabular-nums leading-tight ${actual > 0 ? achTextClass : 'text-slate-400'}">
-                  ${actual > 0 ? 'A: ' + formatShortJt(actual) : 'A: -'}
-                </span>
-                ${achBadgeHtml}
-              </div>
-            </div>
-
-            <div class="w-full h-1.5 bg-slate-200/80 dark:bg-slate-700/70 rounded-full overflow-hidden mt-1">
-              <div class="h-full ${achBarClass} rounded-full transition-all duration-300" style="width: ${Math.min(100, achPct)}%"></div>
-            </div>
-          </button>
-        `);
-      });
-
-      grid.innerHTML = cells.join("");
-    }
-
-    function renderDetailPanel() {
-      const row = state.schedule.find(r => r.day === state.selectedDay) || state.schedule[0];
-      const badgeEl = document.getElementById("detail-type-badge");
-
-      if (row.type === "holiday") {
-        badgeEl.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300 shrink-0";
-        badgeEl.textContent = "LIBUR • 1.8x";
-      } else if (row.type === "weekend") {
-        badgeEl.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300 shrink-0";
-        badgeEl.textContent = "WE • 1.5x";
-      } else {
-        badgeEl.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 shrink-0";
-        badgeEl.textContent = "WD • 1.0x";
-      }
-
-      document.getElementById("detail-date-title").textContent = `${row.day} Januari 2027`;
-      document.getElementById("detail-day-subtitle").textContent = row.holidayName
-        ? `${row.dayName} • ${row.holidayName}`
-        : `${row.dayName} • Operasional Reguler`;
-
-      document.getElementById("detail-daily-target").textContent = formatIDR(row.dailyTarget);
-      document.getElementById("detail-cum-target").textContent = formatIDR(row.cumulative);
-
-      const actual = Number(state.actualSalesMap[row.day] || 0);
-      document.getElementById("input-daily-actual").value = formatInputNumber(actual);
-
-      const varEl = document.getElementById("detail-daily-variance");
-      const achEl = document.getElementById("detail-daily-ach");
-      if (actual > 0) {
-        const diff = actual - row.dailyTarget;
-        const pct = (actual / row.dailyTarget) * 100;
-        varEl.textContent = (diff >= 0 ? "+" : "-") + formatIDR(Math.abs(diff));
-        varEl.className = `font-bold text-xs tabular-nums ${diff >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
-        achEl.textContent = `${pct.toFixed(1).replace('.', ',')}%`;
-        achEl.className = `font-bold text-xs tabular-nums ${pct >= 100 ? 'text-emerald-600 dark:text-emerald-400' : (pct >= 80 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400')}`;
-      } else {
-        varEl.textContent = "-";
-        varEl.className = "font-bold text-xs text-slate-400 tabular-nums";
-        achEl.textContent = "-";
-        achEl.className = "font-bold text-xs text-slate-400 tabular-nums";
-      }
-
-      const cumActual = getCumulativeActualUpTo(row.day);
-      document.getElementById("detail-cum-actual").textContent = formatIDR(cumActual);
-
-      const cumPct = (cumActual / row.cumulative) * 100;
-      document.getElementById("detail-cum-pct").textContent = `${cumPct.toFixed(1).replace('.', ',')}%`;
-      const barEl = document.getElementById("detail-cum-bar");
-      barEl.style.width = `${Math.min(100, cumPct)}%`;
-      barEl.className = `h-full rounded-full transition-all duration-300 ${cumPct >= 100 ? 'bg-emerald-500' : (cumPct >= 80 ? 'bg-amber-500' : 'bg-blibli-500')}`;
-    }
-
-    // Preset Helpers
-    function addPresetAmount(amount) {
-      const input = document.getElementById("input-daily-actual");
-      const current = parseInputNumber(input.value);
-      input.value = formatInputNumber(current + amount);
-    }
-
-    function setPresetToTarget() {
-      const row = state.schedule.find(r => r.day === state.selectedDay) || state.schedule[0];
-      document.getElementById("input-daily-actual").value = formatInputNumber(row.dailyTarget);
-    }
-
-    // CRUD Actions
-    function saveCurrentDayActual() {
-      const raw = document.getElementById("input-daily-actual").value;
-      const val = parseInputNumber(raw);
-      if (val > 0) {
-        state.actualSalesMap[state.selectedDay] = val;
-        showToast(`Actual sales ${state.selectedDay} Jan disimpan (${formatShortJt(val)})!`);
-      } else {
-        delete state.actualSalesMap[state.selectedDay];
-        showToast(`Actual sales ${state.selectedDay} Jan dihapus.`);
-      }
-      persistActualSales();
-      renderAll();
-    }
-
-    function clearCurrentDayActual() {
-      delete state.actualSalesMap[state.selectedDay];
-      persistActualSales();
-      renderAll();
-      showToast(`Actual sales ${state.selectedDay} Jan dihapus.`);
-    }
-
-    function fillSampleActualSales() {
-      state.actualSalesMap = {
-        1: 112_500_000, // 106.8% (Green)
-        2: 94_000_000,  // 107.1% (Green)
-        3: 76_500_000,  //  87.2% (Amber)
-        4: 61_200_000,  // 104.6% (Green)
-        5: 98_000_000,  //  93.0% (Amber)
-        6: 38_500_000,  //  65.8% (Red)
-        7: 62_000_000   // 106.0% (Green)
-      };
-      state.selectedDay = 7;
-      document.getElementById("input-sim-date").value = "7";
-      persistActualSales();
-      renderAll();
-      showToast("Contoh data Actual Sales 1–7 Jan 2027 berhasil diisi!");
-    }
-
-    function resetAllActualSales() {
-      state.actualSalesMap = {};
-      persistActualSales();
-      renderAll();
-      showToast("Semua data Actual Sales berhasil di-reset.");
-    }
-
-    // Bulk Modal
-    function openBulkModal() {
-      const lines = Object.keys(state.actualSalesMap)
-        .sort((a, b) => Number(a) - Number(b))
-        .map(d => `${d}: ${state.actualSalesMap[d]}`);
-      document.getElementById("bulk-textarea").value = lines.join("\n");
-      const modal = document.getElementById("bulk-modal");
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-    }
-
-    function closeBulkModal() {
-      const modal = document.getElementById("bulk-modal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-    }
-
-    function applyBulkActualSales() {
-      const text = document.getElementById("bulk-textarea").value;
-      const lines = text.split(/\r?\n/);
-      let updated = 0;
-
-      lines.forEach(line => {
-        const trimmed = line.trim();
-        if (!trimmed) return;
-        const parts = trimmed.split(/[:=,\t]/);
-        if (parts.length >= 2) {
-          const datePart = parts[0].trim();
-          let day = 0;
-          if (/^\d{4}-\d{2}-\d{2}$/.test(datePart)) {
-            day = Number(datePart.split("-")[2]);
-          } else {
-            day = Number(datePart);
-          }
-          const val = parseInputNumber(parts[1]);
-          if (day >= 1 && day <= 31) {
-            if (val > 0) {
-              state.actualSalesMap[day] = val;
+        function setViewMode(mode) {
+            const isMobile = mode === 'mobile';
+            document.body.classList.toggle('mobile-view', isMobile);
+            const btnM = document.getElementById('btn-view-mobile');
+            const btnD = document.getElementById('btn-view-desktop');
+            if (isMobile) {
+                btnM.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-[11px] font-semibold transition cursor-pointer bg-blibli text-white';
+                btnD.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-[11px] font-semibold transition cursor-pointer text-slate-300 hover:text-white';
             } else {
-              delete state.actualSalesMap[day];
+                btnD.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-[11px] font-semibold transition cursor-pointer bg-blibli text-white';
+                btnM.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-[11px] font-semibold transition cursor-pointer text-slate-300 hover:text-white';
             }
-            updated++;
-          }
+            setTimeout(() => { if (filteredData.length) renderCharts(); }, 150);
         }
-      });
 
-      persistActualSales();
-      renderAll();
-      closeBulkModal();
-      showToast(`${updated} tanggal berhasil diperbarui!`);
-    }
-
-    // Navigation & View Controls
-    function selectDay(day) {
-      state.selectedDay = day;
-      document.getElementById("input-sim-date").value = String(day);
-      renderAll();
-    }
-
-    function stepDay(delta) {
-      const next = Math.min(31, Math.max(1, state.selectedDay + delta));
-      if (next !== state.selectedDay) {
-        selectDay(next);
-      }
-    }
-
-    function setFilter(filter) {
-      state.activeFilter = filter;
-      document.querySelectorAll(".filter-chip").forEach(btn => {
-        const f = btn.dataset.filter;
-        if (f === filter) {
-          btn.className = "filter-chip px-3 py-1.5 rounded-lg text-xs font-semibold bg-blibli-500 text-white transition cursor-pointer";
-        } else if (f === "weekend") {
-          btn.className = "filter-chip px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-500/25 transition cursor-pointer";
-        } else if (f === "holiday") {
-          btn.className = "filter-chip px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-500/25 transition cursor-pointer";
-        } else {
-          btn.className = "filter-chip px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer";
+        function toggleTheme() {
+            const html = document.documentElement;
+            html.classList.toggle('dark');
+            const isDark = html.classList.contains('dark');
+            document.getElementById('theme-icon-sun').classList.toggle('hidden', !isDark);
+            document.getElementById('theme-icon-moon').classList.toggle('hidden', isDark);
+            if (filteredData.length) renderCharts();
         }
-      });
-      renderCalendar();
-    }
 
-    function toggleViewMode() {
-      state.isMobileView = !state.isMobileView;
-      const wrapper = document.getElementById("app-wrapper");
-      const label = document.getElementById("label-view-mode");
-      if (state.isMobileView) {
-        wrapper.classList.add("mobile-preview-container");
-        label.textContent = "Mode Laptop";
-        showToast("Pratinjau Mode Mobile aktif");
-      } else {
-        wrapper.classList.remove("mobile-preview-container");
-        label.textContent = "Mode Mobile";
-        showToast("Pratinjau Mode Laptop aktif");
-      }
-    }
+        function getChartColors() {
+            const isDark = document.documentElement.classList.contains('dark');
+            return {
+                text: isDark ? '#cbd5e1' : '#475569',
+                labelColor: isDark ? '#f1f5f9' : '#1e293b',
+                grid: isDark ? 'rgba(148, 163, 184, 0.15)' : 'rgba(148, 163, 184, 0.25)',
+                targetBar: isDark ? '#475569' : '#cbd5e1',
+                actualBar: '#0095DA',
+                estBar: '#14b8a6'
+            };
+        }
 
-    function toggleTheme() {
-      const isDark = document.documentElement.classList.toggle("dark");
-      document.getElementById("icon-sun").classList.toggle("hidden", !isDark);
-      document.getElementById("icon-moon").classList.toggle("hidden", isDark);
-      document.getElementById("label-theme").textContent = isDark ? "Light" : "Dark";
-    }
+        function mapTargetGroup(category, brand) {
+            const cat = (category || '').toString().toUpperCase().trim();
+            const br = (brand || '').toString().toUpperCase().trim();
+            if (cat.includes('INS / INSURANCE') || cat.includes('INSURANCE')) return 'Insurance';
+            if (cat.includes('PROVIDER')) return 'Provider';
+            if (cat.startsWith('ACC /') || ['EVOLT', 'NILLKIN', 'REDIGO'].includes(br)) return 'Acc';
+            if (br.includes('APPLE')) return 'Apple';
+            if (br.includes('HUAWEI')) return 'Huawei';
+            if (br.includes('INFINIX')) return 'Infinix';
+            if (br.includes('OPPO')) return 'Oppo';
+            if (br.includes('SAMSUNG')) return 'Samsung';
+            if (br.includes('VIVO')) return 'Vivo';
+            if (br.includes('XIAOMI')) return 'Xiaomi';
+            return 'Acc';
+        }
 
-    async function exportSummaryPNG() {
-      const area = document.getElementById("export-summary-area");
-      const btn = document.getElementById("btn-export-png");
-      const original = btn.innerHTML;
-      btn.innerHTML = `<span>Menyimpan...</span>`;
-      btn.disabled = true;
+        function parseDateStr(val) {
+            if (!val) return '';
+            if (typeof val === 'number') {
+                const d = new Date(Math.round((val - 25569) * 86400 * 1000));
+                return d.toISOString().split('T')[0];
+            }
+            const str = String(val).trim();
+            const match = str.match(/^(\d{4}-\d{2}-\d{2})/);
+            if (match) return match[1];
+            const d = new Date(str);
+            if (!isNaN(d)) return d.toISOString().split('T')[0];
+            return str.substring(0, 10);
+        }
 
-      try {
-        const isDark = document.documentElement.classList.contains("dark");
-        const canvas = await html2canvas(area, {
-          scale: 2,
-          backgroundColor: isDark ? "#020617" : "#f8fafc",
-          useCORS: true
+        const dropZone = document.getElementById('drop-zone');
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(evt => {
+            dropZone.addEventListener(evt, e => { e.preventDefault(); e.stopPropagation(); }, false);
         });
-        const link = document.createElement("a");
-        link.download = `Blibli-KCP-Kalender-Jan2027-Tgl${state.selectedDay}.png`;
-        link.href = canvas.toDataURL("image/png");
-        link.click();
-        showToast("Ringkasan kalender berhasil disimpan (PNG)!");
-      } catch (err) {
-        console.error(err);
-        showToast("Gagal export PNG, silakan coba lagi.");
-      } finally {
-        btn.innerHTML = original;
-        btn.disabled = false;
-      }
-    }
+        ['dragenter', 'dragover'].forEach(evt => {
+            dropZone.addEventListener(evt, () => dropZone.classList.add('drag-active'), false);
+        });
+        ['dragleave', 'drop'].forEach(evt => {
+            dropZone.addEventListener(evt, () => dropZone.classList.remove('drag-active'), false);
+        });
+        dropZone.addEventListener('drop', (e) => {
+            const files = e.dataTransfer.files;
+            if (files.length) processFile(files[0]);
+        });
 
-    function renderAll() {
-      renderKPIs();
-      renderCalendar();
-      renderDetailPanel();
-    }
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) processFile(file);
+        }
 
-    // Event Listeners
-    document.getElementById("input-sim-date").addEventListener("change", (e) => {
-      state.selectedDay = Number(e.target.value);
-      renderAll();
-    });
+        function processFile(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const json = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+                    if (!json.length) {
+                        showToast('File kosong atau format tidak sesuai.', 'error');
+                        return;
+                    }
+                    const normalized = json.map(row => {
+                        const dateStr = parseDateStr(row['Created on'] || row['Date'] || row['Tanggal'] || '');
+                        const brand = (row['Brand'] || '').toString().trim();
+                        const category = (row['Category'] || '').toString().trim();
+                        const net = parseFloat(String(row['Net'] || 0).replace(/[^0-9.-]+/g, '')) || 0;
+                        const qty = parseFloat(String(row['Quantity'] || row['Qty'] || 0).replace(/[^0-9.-]+/g, '')) || 0;
+                        const unitPrice = parseFloat(String(row['Unit Price'] || 0).replace(/[^0-9.-]+/g, '')) || 0;
+                        const salesman = (row['Salesman'] || 'Tanpa Nama').toString().trim();
+                        const orderNo = (row['No Pesanan'] || '').toString().trim();
+                        const product = (row['Full Product Name'] || '').toString().trim();
+                        return { date: dateStr, orderNo, brand, category, product, qty, unitPrice, net, salesman, targetGroup: mapTargetGroup(category, brand) };
+                    }).filter(r => r.date || r.net !== 0 || r.qty !== 0);
 
-    const dailyInput = document.getElementById("input-daily-actual");
-    dailyInput.addEventListener("input", (e) => {
-      const num = parseInputNumber(e.target.value);
-      e.target.value = formatInputNumber(num);
-    });
-    dailyInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") saveCurrentDayActual();
-    });
+                    rawData = normalized;
+                    onDataLoaded(file.name);
+                    showToast(`Berhasil memuat ${rawData.length} baris dari ${file.name}!`, 'success');
+                } catch (err) {
+                    console.error(err);
+                    showToast('Gagal membaca file Excel/CSV. Pastikan format valid.', 'error');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
 
-    // Init
-    window.addEventListener("DOMContentLoaded", () => {
-      state.schedule = buildSchedule();
-      loadActualSales();
-      populateDateSelect();
-      renderAll();
-    });
-  </script>
+        function loadSampleData() {
+            const sample = [
+                { date: '2026-12-25', orderNo: 'ORD-001', brand: 'APPLE', category: 'DEVICE / HP', product: 'iPhone 16 Pro 256GB', qty: 2, unitPrice: 22000000, net: 44000000, salesman: 'INE ROSANA' },
+                { date: '2026-12-25', orderNo: 'ORD-001', brand: 'BLIBLI', category: 'INS / INSURANCE', product: 'Blibli Care 12 Bln', qty: 2, unitPrice: 525000, net: 1050000, salesman: 'INE ROSANA' },
+                { date: '2026-12-25', orderNo: 'ORD-001', brand: 'NILLKIN', category: 'ACC / SCREEN PROTECTOR', product: 'Tempered Glass H+Pro', qty: 2, unitPrice: 189000, net: 378000, salesman: 'INE ROSANA' },
+                { date: '2026-12-26', orderNo: 'ORD-002', brand: 'APPLE', category: 'DEVICE / HP', product: 'iPhone 15 128GB', qty: 1, unitPrice: 14500000, net: 14500000, salesman: 'INE ROSANA' },
+                { date: '2026-12-26', orderNo: 'ORD-002', brand: 'EVOLT', category: 'ACC / CASE', product: 'Evolt Magsafe Case', qty: 3, unitPrice: 199000, net: 597000, salesman: 'INE ROSANA' },
+                { date: '2026-12-27', orderNo: 'ORD-003', brand: 'INFINIX', category: 'DEVICE / HP', product: 'Infinix Note 40 Pro', qty: 1, unitPrice: 2660000, net: 2660000, salesman: 'INE ROSANA' },
+                { date: '2026-12-25', orderNo: 'ORD-004', brand: 'APPLE', category: 'DEVICE / HP', product: 'iPhone 16 Pro Max 256GB', qty: 1, unitPrice: 24999000, net: 24999000, salesman: 'SOPIYAN AMANDA' },
+                { date: '2026-12-25', orderNo: 'ORD-004', brand: 'BLIBLI', category: 'INS / INSURANCE', product: 'Blibli Care 12 Bln', qty: 2, unitPrice: 549000, net: 1098000, salesman: 'SOPIYAN AMANDA' },
+                { date: '2026-12-25', orderNo: 'ORD-004', brand: 'APPLE', category: 'ACC / ADAPTER', product: '20W USB-C Power Adapter', qty: 2, unitPrice: 399000, net: 798000, salesman: 'SOPIYAN AMANDA' },
+                { date: '2026-12-26', orderNo: 'ORD-005', brand: 'APPLE', category: 'DEVICE / HP', product: 'iPhone 16 128GB', qty: 1, unitPrice: 16999000, net: 16999000, salesman: 'SOPIYAN AMANDA' },
+                { date: '2026-12-26', orderNo: 'ORD-005', brand: 'TELKOMSEL', category: 'PROVIDER / POSTPAID', product: 'Halo+ 12 Bulan Bundling', qty: 1, unitPrice: 591164, net: 591164, salesman: 'SOPIYAN AMANDA' },
+                { date: '2026-12-27', orderNo: 'ORD-006', brand: 'APPLE', category: 'DEVICE / TABLET', product: 'iPad Air M2 128GB', qty: 1, unitPrice: 10999836, net: 10999836, salesman: 'SOPIYAN AMANDA' },
+                { date: '2026-12-28', orderNo: 'ORD-007', brand: 'SAMSUNG', category: 'ACC / WATCH', product: 'Galaxy Fit 3', qty: 3, unitPrice: 799000, net: 2397000, salesman: 'SOPIYAN AMANDA' },
+                { date: '2026-12-28', orderNo: 'ORD-008', brand: 'REDIGO', category: 'ACC / SCREEN PROTECTOR', product: 'Redigo Hydrogel Clear', qty: 2, unitPrice: 179500, net: 359000, salesman: 'SOPIYAN AMANDA' },
+                { date: '2026-12-26', orderNo: 'ORD-009', brand: 'APPLE', category: 'DEVICE / HP', product: 'iPhone 16 Pro 128GB', qty: 1, unitPrice: 19999000, net: 19999000, salesman: 'PUTRI DINATA' },
+                { date: '2026-12-26', orderNo: 'ORD-009', brand: 'BLIBLI', category: 'INS / INSURANCE', product: 'Blibli Care 12 Bln', qty: 2, unitPrice: 519000, net: 1038000, salesman: 'PUTRI DINATA' },
+                { date: '2026-12-27', orderNo: 'ORD-010', brand: 'APPLE', category: 'DEVICE / WATCH', product: 'Apple Watch Series 10', qty: 2, unitPrice: 6873500, net: 13747000, salesman: 'PUTRI DINATA' },
+                { date: '2026-12-27', orderNo: 'ORD-011', brand: 'SAMSUNG', category: 'DEVICE / HP', product: 'Galaxy S24 FE 256GB', qty: 1, unitPrice: 9999000, net: 9999000, salesman: 'PUTRI DINATA' },
+                { date: '2026-12-28', orderNo: 'ORD-012', brand: 'APPLE', category: 'ACC / CASE', product: 'Silicone Case Magsafe', qty: 2, unitPrice: 749000, net: 1498000, salesman: 'PUTRI DINATA' },
+                { date: '2026-12-28', orderNo: 'ORD-013', brand: 'NILLKIN', category: 'ACC / SCREEN PROTECTOR', product: 'Screen Protector Pro', qty: 1, unitPrice: 208000, net: 208000, salesman: 'PUTRI DINATA' },
+                { date: '2026-12-28', orderNo: 'ORD-013', brand: 'EVOLT', category: 'ACC / CABLE', product: 'USB-C Braided Cable', qty: 5, unitPrice: 116000, net: 580000, salesman: 'PUTRI DINATA' },
+                { date: '2026-12-26', orderNo: 'ORD-014', brand: 'APPLE', category: 'ACC / AUDIO', product: 'AirPods 4', qty: 2, unitPrice: 2499000, net: 4998000, salesman: 'ADITYA HERMAWAN' },
+                { date: '2026-12-27', orderNo: 'ORD-014', brand: 'SAMSUNG', category: 'DEVICE / HP', product: 'Galaxy A35 5G', qty: 1, unitPrice: 1249000, net: 1249000, salesman: 'ADITYA HERMAWAN' },
+                { date: '2026-12-27', orderNo: 'ORD-014', brand: 'INFINIX', category: 'DEVICE / HP', product: 'Infinix Hot 50 Pro', qty: 1, unitPrice: 489000, net: 489000, salesman: 'ADITYA HERMAWAN' },
+                { date: '2026-12-28', orderNo: 'ORD-015', brand: 'BLIBLI', category: 'INS / INSURANCE', product: 'Blibli Care 12 Bln', qty: 1, unitPrice: 508000, net: 508000, salesman: 'ADITYA HERMAWAN' },
+                { date: '2026-12-28', orderNo: 'ORD-015', brand: 'APPLE', category: 'DEVICE / HP', product: 'iPhone SE Refurb', qty: 1, unitPrice: 2000000, net: 2000000, salesman: 'ADITYA HERMAWAN' },
+                { date: '2026-12-28', orderNo: 'ORD-015', brand: 'EVOLT', category: 'ACC / ADAPTER', product: 'Evolt GaN 30W', qty: 3, unitPrice: 151333, net: 454000, salesman: 'ADITYA HERMAWAN' },
+            ];
+            rawData = sample.map(r => ({ ...r, targetGroup: mapTargetGroup(r.category, r.brand) }));
+            onDataLoaded('Sample Data (25 – 28 Des 2026)');
+            showToast('Sample Data Blibli Store KCP berhasil dimuat!', 'success');
+        }
+
+        function onDataLoaded(sourceName) {
+            document.getElementById('data-status-title').textContent = `Aktif: ${sourceName}`;
+            document.getElementById('data-status-desc').textContent = 'Semua KPI, tabel, dan grafik telah diperbarui secara otomatis.';
+            document.getElementById('badge-rows').textContent = `${rawData.length} baris`;
+            const uniqueDates = [...new Set(rawData.map(r => r.date).filter(Boolean))].sort();
+            const uniqueFL = [...new Set(rawData.map(r => r.salesman).filter(Boolean))].sort();
+            if (uniqueDates.length > 0) document.getElementById('badge-period').textContent = `${uniqueDates[0]} s/d ${uniqueDates[uniqueDates.length - 1]}`;
+            if (uniqueFL.length > 0) document.getElementById('input-total-fl').value = uniqueFL.length;
+            const uniqueBrands = [...new Set(rawData.map(r => r.brand).filter(Boolean))].sort();
+            const uniqueCats = [...new Set(rawData.map(r => r.category).filter(Boolean))].sort();
+            populateSelect('filter-fl', uniqueFL, 'Semua FL');
+            populateSelect('filter-brand', uniqueBrands, 'Semua Brand');
+            populateSelect('filter-category', uniqueCats, 'Semua Kategori');
+            document.getElementById('filter-date-start').value = uniqueDates[0] || '';
+            document.getElementById('filter-date-end').value = uniqueDates[uniqueDates.length - 1] || '';
+            filteredData = [...rawData];
+            applyAutoDates(false);
+        }
+
+        function formatShortDate(dateObj) {
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            return `${dateObj.getDate()} ${months[dateObj.getMonth()]}`;
+        }
+
+        function setAutoBadge(isAuto) {
+            const bHari = document.getElementById('badge-auto-hari');
+            const bSisa = document.getElementById('badge-auto-sisa');
+            if (isAuto) {
+                bHari.textContent = 'AUTO';
+                bHari.className = 'text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300';
+                bSisa.textContent = 'AUTO';
+                bSisa.className = 'text-[9px] font-bold px-1.5 py-0.5 rounded bg-sky-100 text-sky-700 dark:bg-sky-900/50 dark:text-sky-300';
+            } else {
+                bHari.textContent = 'MANUAL';
+                bHari.className = 'text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300';
+                bSisa.textContent = 'MANUAL';
+                bSisa.className = 'text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300';
+            }
+        }
+
+        function applyAutoDates(showNotification = false) {
+            const mode = document.getElementById('auto-date-mode').value;
+            const uniqueDates = [...new Set(rawData.map(r => r.date).filter(Boolean))].sort();
+            let hariBerjalan = 1, sisaHari = 0, noteHari = '', noteSisa = '';
+            if (mode === 'today' || uniqueDates.length === 0) {
+                const now = new Date();
+                const totalDays = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+                hariBerjalan = now.getDate();
+                sisaHari = Math.max(0, totalDays - hariBerjalan);
+                noteHari = `Tgl 1–${formatShortDate(now)}`;
+                noteSisa = sisaHari > 0 ? `Sisa ${hariBerjalan + 1}–${totalDays} (${sisaHari} hr)` : 'Akhir bulan';
+            } else {
+                const minDate = new Date(uniqueDates[0] + 'T00:00:00');
+                const maxDate = new Date(uniqueDates[uniqueDates.length - 1] + 'T00:00:00');
+                const totalDays = new Date(maxDate.getFullYear(), maxDate.getMonth() + 1, 0).getDate();
+                if (mode === 'unique') {
+                    hariBerjalan = uniqueDates.length;
+                    noteHari = `${formatShortDate(minDate)}–${formatShortDate(maxDate)}`;
+                } else {
+                    hariBerjalan = maxDate.getDate();
+                    noteHari = `Tgl 1–${formatShortDate(maxDate)}`;
+                }
+                sisaHari = Math.max(0, totalDays - maxDate.getDate());
+                noteSisa = sisaHari > 0 ? `Sisa ${maxDate.getDate() + 1}–${totalDays} (${sisaHari} hr)` : 'Akhir bulan tercapai';
+            }
+            document.getElementById('input-hari-data').value = hariBerjalan;
+            document.getElementById('input-sisa-hari').value = sisaHari;
+            document.getElementById('auto-hari-note').textContent = noteHari;
+            document.getElementById('auto-sisa-note').textContent = noteSisa;
+            setAutoBadge(true);
+            recalculateAll();
+            if (showNotification) showToast(`Auto-update: ${hariBerjalan} hari berjalan, ${sisaHari} sisa hari.`, 'info');
+        }
+
+        function onManualDateEdit() {
+            setAutoBadge(false);
+            document.getElementById('auto-hari-note').textContent = 'Diedit manual';
+            document.getElementById('auto-sisa-note').textContent = 'Diedit manual';
+            recalculateAll();
+        }
+
+        function populateSelect(id, items, defaultLabel) {
+            const sel = document.getElementById(id);
+            sel.innerHTML = `<option value="">${defaultLabel}</option>` + items.map(v => `<option value="${v}">${v}</option>`).join('');
+        }
+
+        function applyFilters() {
+            const fl = document.getElementById('filter-fl').value;
+            const br = document.getElementById('filter-brand').value;
+            const cat = document.getElementById('filter-category').value;
+            const dStart = document.getElementById('filter-date-start').value;
+            const dEnd = document.getElementById('filter-date-end').value;
+            filteredData = rawData.filter(r => {
+                if (fl && r.salesman !== fl) return false;
+                if (br && r.brand !== br) return false;
+                if (cat && r.category !== cat) return false;
+                if (dStart && r.date && r.date < dStart) return false;
+                if (dEnd && r.date && r.date > dEnd) return false;
+                return true;
+            });
+            recalculateAll();
+        }
+
+        function resetFilters() {
+            document.getElementById('filter-fl').value = '';
+            document.getElementById('filter-brand').value = '';
+            document.getElementById('filter-category').value = '';
+            const uniqueDates = [...new Set(rawData.map(r => r.date).filter(Boolean))].sort();
+            document.getElementById('filter-date-start').value = uniqueDates[0] || '';
+            document.getElementById('filter-date-end').value = uniqueDates[uniqueDates.length - 1] || '';
+            filteredData = [...rawData];
+            recalculateAll();
+        }
+
+        function recalculateAll() {
+            const targetToko = Math.max(0, parseFloat(document.getElementById('input-target-toko').value) || 0);
+            const hariData = Math.max(1, parseFloat(document.getElementById('input-hari-data').value) || 1);
+            const sisaHari = Math.max(0, parseFloat(document.getElementById('input-sisa-hari').value) || 0);
+            const totalFL = Math.max(1, parseFloat(document.getElementById('input-total-fl').value) || 1);
+            const targetFL = targetToko / totalFL;
+            const totalHariBulan = hariData + sisaHari;
+
+            document.getElementById('display-target-fl').textContent = fmtRp(targetFL);
+
+            const actualNet = filteredData.reduce((acc, r) => acc + r.net, 0);
+            const totalQty = filteredData.reduce((acc, r) => acc + r.qty, 0);
+            const uniqueOrders = new Set(filteredData.map(r => r.orderNo).filter(Boolean)).size;
+            const abs = uniqueOrders > 0 ? actualNet / uniqueOrders : 0;
+
+            const runRate = actualNet / hariData;
+            const estAkhirBulan = runRate * totalHariBulan;
+            const achPct = targetToko > 0 ? (actualNet / targetToko) * 100 : 0;
+            const estAchPct = targetToko > 0 ? (estAkhirBulan / targetToko) * 100 : 0;
+            const gapActual = actualNet - targetToko;
+
+            const qtyHP = filteredData.filter(r => r.category.toUpperCase().includes('DEVICE / HP')).reduce((a, r) => a + r.qty, 0);
+            const insRows = filteredData.filter(r => r.category.toUpperCase().includes('INS / INSURANCE') || r.category.toUpperCase().includes('INSURANCE'));
+            const provRows = filteredData.filter(r => r.category.toUpperCase().includes('PROVIDER'));
+            const scrnRows = filteredData.filter(r => r.category.toUpperCase().includes('SCREEN PROTECTOR'));
+
+            const qtyIns = insRows.reduce((a, r) => a + r.qty, 0);
+            const netIns = insRows.reduce((a, r) => a + r.net, 0);
+            const qtyProv = provRows.reduce((a, r) => a + r.qty, 0);
+            const netProv = provRows.reduce((a, r) => a + r.net, 0);
+            const qtyScrn = scrnRows.reduce((a, r) => a + r.qty, 0);
+            const netScrn = scrnRows.reduce((a, r) => a + r.net, 0);
+
+            const arIns = qtyHP > 0 ? (qtyIns / qtyHP) * 100 : 0;
+            const arProv = qtyHP > 0 ? (qtyProv / qtyHP) * 100 : 0;
+            const arScrn = qtyHP > 0 ? (qtyScrn / qtyHP) * 100 : 0;
+
+            document.getElementById('kpi-actual').textContent = fmtRp(actualNet);
+            document.getElementById('kpi-ach').textContent = `Ach ${fmtPct(achPct)}`;
+            document.getElementById('kpi-gap-actual').textContent = `Gap: ${fmtRp(gapActual)}`;
+
+            document.getElementById('kpi-est').textContent = fmtRp(estAkhirBulan);
+            document.getElementById('kpi-est-ach').textContent = `Est. Ach ${fmtPct(estAchPct)}`;
+            document.getElementById('kpi-runrate').textContent = `Run-rate: ${fmtRp(runRate)}/hr`;
+
+            document.getElementById('kpi-qty').textContent = totalQty;
+            document.getElementById('kpi-struk').textContent = uniqueOrders;
+            document.getElementById('kpi-abs').textContent = fmtRp(abs);
+
+            document.getElementById('kpi-hp-basis').textContent = qtyHP;
+            updateKpiArCard('ins', arIns, qtyIns);
+            updateKpiArCard('scrn', arScrn, qtyScrn);
+            updateKpiArCard('prov', arProv, qtyProv);
+
+            renderBrandTable(targetToko, hariData, totalHariBulan);
+            renderAddonTable(qtyHP, qtyIns, netIns, arIns, qtyProv, netProv, arProv, qtyScrn, netScrn, arScrn);
+            const flStats = renderFLTable(targetFL, hariData, totalHariBulan);
+            renderTopDevices();
+            renderCharts(targetToko, targetFL, hariData, totalHariBulan);
+
+            syncPosterCard({
+                targetToko, targetFL, hariData, sisaHari, actualNet, achPct, gapActual,
+                estAkhirBulan, estAchPct, runRate, qtyIns, arIns, qtyScrn, arScrn, qtyProv, arProv, flStats
+            });
+        }
+
+        function syncPosterCard(ctx) {
+            const dStart = document.getElementById('filter-date-start').value;
+            const dEnd = document.getElementById('filter-date-end').value;
+            const flFilter = document.getElementById('filter-fl').value;
+            const periodLabel = (dStart && dEnd) ? `${dStart} s/d ${dEnd}` : document.getElementById('badge-period').textContent;
+
+            document.getElementById('poster-period').textContent = flFilter ? `${periodLabel} • ${flFilter}` : periodLabel;
+            document.getElementById('poster-days').textContent = `${ctx.hariData} hari berjalan • Sisa ${ctx.sisaHari} hari`;
+
+            document.getElementById('poster-actual').textContent = fmtRp(ctx.actualNet);
+            document.getElementById('poster-target-sub').textContent = `Target: ${fmtRp(ctx.targetToko)}`;
+            document.getElementById('poster-ach').textContent = fmtPct(ctx.achPct);
+            document.getElementById('poster-gap').textContent = `Gap: ${fmtRp(ctx.gapActual)}`;
+            document.getElementById('poster-est').textContent = fmtRp(ctx.estAkhirBulan);
+            document.getElementById('poster-est-sub').textContent = `Est. Ach ${fmtPct(ctx.estAchPct)} • ${fmtRp(ctx.runRate)}/hr`;
+
+            document.getElementById('poster-qty-ins').textContent = `${ctx.qtyIns} unit`;
+            document.getElementById('poster-ar-ins').textContent = fmtPct(ctx.arIns);
+            document.getElementById('poster-qty-scrn').textContent = `${ctx.qtyScrn} unit`;
+            document.getElementById('poster-ar-scrn').textContent = fmtPct(ctx.arScrn);
+            document.getElementById('poster-qty-prov').textContent = `${ctx.qtyProv} unit`;
+            document.getElementById('poster-ar-prov').textContent = fmtPct(ctx.arProv);
+
+            document.getElementById('poster-fl-meta').textContent = `Target/FL: ${fmtRp(ctx.targetFL)} • ${ctx.flStats.length} FL`;
+
+            const listEl = document.getElementById('poster-fl-list');
+            if (!ctx.flStats.length) {
+                listEl.innerHTML = `<div style="text-align:center; padding:18px; color:#64748b; font-size:13px;">Belum ada data FL pada filter saat ini.</div>`;
+            } else {
+                listEl.innerHTML = ctx.flStats.map((f, idx) => {
+                    const barPct = Math.min(100, Math.max(0, f.ach));
+                    const badgeBg = f.ach >= 80 ? '#dcfce7' : (f.ach >= 45 ? '#fef3c7' : '#ffe4e6');
+                    const badgeFg = f.ach >= 80 ? '#15803d' : (f.ach >= 45 ? '#b45309' : '#be123c');
+                    const medal = idx === 0 ? '#fef08a' : (idx === 1 ? '#e2e8f0' : (idx === 2 ? '#fed7aa' : '#e0f2fe'));
+                    const sisaLabel = f.gap >= 0 ? `Lebih ${fmtRp(f.gap)}` : `Kurang ${fmtRp(Math.abs(f.gap))}`;
+                    const sisaColor = f.gap >= 0 ? '#15803d' : '#b45309';
+                    return `
+                        <div style="border: 1px solid #e2e8f0; border-radius: 12px; padding: 11px 14px; background: #f8fafc;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px;">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <span style="width: 26px; height: 26px; border-radius: 8px; background: ${medal}; color: #0f172a; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center;">#${idx + 1}</span>
+                                    <div>
+                                        <div style="font-size: 14px; font-weight: 800; color: #0f172a;">${f.name}</div>
+                                        <div style="font-size: 11px; color: #64748b;">Actual ${fmtRp(f.net)} / Target ${fmtRp(f.target)}</div>
+                                        <div style="font-size: 11px; font-weight: 700; color: ${sisaColor}; margin-top: 2px;">${sisaLabel}</div>
+                                    </div>
+                                </div>
+                                <div style="text-align: right;">
+                                    <span style="background: ${badgeBg}; color: ${badgeFg}; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800;">Ach ${fmtPct(f.ach)}</span>
+                                    <div style="font-size: 10px; color: #0f766e; font-weight: 700; margin-top: 3px;">Est: ${fmtRp(f.est)}</div>
+                                </div>
+                            </div>
+                            <div style="width: 100%; height: 7px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 6px;">
+                                <div style="width: ${barPct}%; height: 100%; background: #0095da; border-radius: 999px;"></div>
+                            </div>
+                            <div style="display: flex; gap: 14px; font-size: 11px; color: #475569; font-weight: 600;">
+                                <span>HP: <strong style="color:#0f172a;">${f.hp}</strong></span>
+                                <span>AR INS: <strong style="color:#e11d48;">${fmtPct(f.arIns)}</strong> (${f.ins})</span>
+                                <span>AR SCRN: <strong style="color:#059669;">${fmtPct(f.arScrn)}</strong> (${f.scrn})</span>
+                                <span>AR PROV: <strong style="color:#4f46e5;">${fmtPct(f.arProv)}</strong> (${f.prov})</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const nowStr = new Date().toLocaleString('id-ID', {
+                day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+            });
+            document.getElementById('poster-generated').textContent = `Dibuat: ${nowStr}`;
+        }
+
+        async function downloadSummaryPNG() {
+            const btn = document.getElementById('btn-download-png');
+            if (typeof html2canvas === 'undefined') {
+                showToast('Library html2canvas belum termuat. Cek koneksi internet.', 'error');
+                return;
+            }
+            const originalHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span>Membuat PNG...</span>';
+
+            try {
+                recalculateAll();
+                const card = document.getElementById('png-poster-card');
+                const canvas = await html2canvas(card, {
+                    scale: 2,
+                    backgroundColor: '#f8fafc',
+                    useCORS: true
+                });
+
+                const dateStamp = new Date().toISOString().slice(0, 10);
+                const link = document.createElement('a');
+                link.download = `ringkasan-blibli-kcp-${dateStamp}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                showToast('Gambar ringkasan Toko & FL berhasil diunduh!', 'success');
+            } catch (err) {
+                console.error('Export PNG error:', err);
+                showToast('Gagal membuat gambar PNG.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+                lucide.createIcons();
+            }
+        }
+
+        function updateKpiArCard(key, actual, qty) {
+            document.getElementById(`kpi-ar-${key}`).textContent = fmtPct(actual);
+            document.getElementById(`kpi-qty-${key}`).textContent = `(${qty} unit)`;
+            document.getElementById(`kpi-bar-${key}`).style.width = `${Math.min(100, Math.max(0, actual))}%`;
+        }
+
+        function getAchBadge(pct) {
+            if (pct >= 80) return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300';
+            if (pct >= 45) return 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300';
+            return 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300';
+        }
+
+        function renderBrandTable(targetToko, hariData, totalHariBulan) {
+            const tbody = document.getElementById('tbody-brand');
+            const tfoot = document.getElementById('tfoot-brand');
+            let totalPorsi = 0, sumTarget = 0, sumActual = 0, sumQty = 0, sumEst = 0;
+            tbody.innerHTML = TARGET_GROUPS.map(group => {
+                const porsi = parseFloat(targetPorsi[group]) || 0;
+                totalPorsi += porsi;
+                const tgt = (porsi / 100) * targetToko;
+                const rows = filteredData.filter(r => r.targetGroup === group);
+                const act = rows.reduce((a, r) => a + r.net, 0);
+                const qty = rows.reduce((a, r) => a + r.qty, 0);
+                const ach = tgt > 0 ? (act / tgt) * 100 : 0;
+                const est = (act / hariData) * totalHariBulan;
+                sumTarget += tgt; sumActual += act; sumQty += qty; sumEst += est;
+                return `
+                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+                        <td class="py-2.5 px-4 font-semibold text-slate-800 dark:text-slate-100">${group}</td>
+                        <td class="py-2 px-2 text-center">
+                            <input type="number" step="0.5" min="0" value="${porsi}" onchange="updatePorsi('${group}', this.value)"
+                                class="w-14 text-center bg-amber-50 dark:bg-slate-800 border border-amber-300 dark:border-amber-600/50 rounded px-1 py-0.5 text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-1 focus:ring-blibli">%
+                        </td>
+                        <td class="py-2.5 px-3 text-right text-slate-600 dark:text-slate-300">${fmtRp(tgt)}</td>
+                        <td class="py-2.5 px-3 text-right font-bold text-slate-900 dark:text-white">${fmtRp(act)}</td>
+                        <td class="py-2.5 px-2 text-center text-slate-500">${qty}</td>
+                        <td class="py-2.5 px-3 text-center"><span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold ${getAchBadge(ach)}">${fmtPct(ach)}</span></td>
+                        <td class="py-2.5 px-4 text-right text-teal-600 dark:text-teal-400 font-semibold">${fmtRp(est)}</td>
+                    </tr>`;
+            }).join('');
+            const totalAch = sumTarget > 0 ? (sumActual / sumTarget) * 100 : 0;
+            tfoot.innerHTML = `
+                <tr>
+                    <td class="py-3 px-4">TOTAL</td>
+                    <td class="py-3 px-2 text-center">${totalPorsi.toFixed(totalPorsi % 1 === 0 ? 0 : 1)}%</td>
+                    <td class="py-3 px-3 text-right">${fmtRp(sumTarget)}</td>
+                    <td class="py-3 px-3 text-right">${fmtRp(sumActual)}</td>
+                    <td class="py-3 px-2 text-center">${sumQty}</td>
+                    <td class="py-3 px-3 text-center">${fmtPct(totalAch)}</td>
+                    <td class="py-3 px-4 text-right text-teal-600 dark:text-teal-400">${fmtRp(sumEst)}</td>
+                </tr>`;
+            const badgePorsi = document.getElementById('badge-porsi-total');
+            badgePorsi.textContent = `Total Porsi: ${totalPorsi.toFixed(totalPorsi % 1 === 0 ? 0 : 1)}%`;
+            badgePorsi.className = Math.abs(totalPorsi - 100) < 0.01
+                ? 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
+                : 'text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300';
+        }
+
+        function updatePorsi(group, val) {
+            targetPorsi[group] = parseFloat(val) || 0;
+            recalculateAll();
+        }
+
+        function renderAddonTable(qtyHP, qtyIns, netIns, arIns, qtyProv, netProv, arProv, qtyScrn, netScrn, arScrn) {
+            const items = [
+                { name: 'Insurance', cat: 'INS / INSURANCE', qty: qtyIns, net: netIns, ar: arIns, color: 'text-rose-600 dark:text-rose-400' },
+                { name: 'Screen Protector', cat: 'ACC / SCREEN PROTECTOR', qty: qtyScrn, net: netScrn, ar: arScrn, color: 'text-emerald-600 dark:text-emerald-400' },
+                { name: 'Provider', cat: 'PROVIDER / POSTPAID', qty: qtyProv, net: netProv, ar: arProv, color: 'text-indigo-600 dark:text-indigo-400' }
+            ];
+            document.getElementById('tbody-addon').innerHTML = items.map(it => `
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+                    <td class="py-3 px-4">
+                        <div class="font-bold text-slate-800 dark:text-white">${it.name}</div>
+                        <div class="text-[10px] text-slate-400">${it.cat}</div>
+                    </td>
+                    <td class="py-3 px-3 text-center font-bold">${it.qty}</td>
+                    <td class="py-3 px-3 text-right font-semibold">${fmtRp(it.net)}</td>
+                    <td class="py-3 px-4 text-center"><div class="font-extrabold text-sm ${it.color}">${fmtPct(it.ar)}</div></td>
+                </tr>`).join('');
+
+            const flMap = {};
+            filteredData.forEach(r => {
+                if (!flMap[r.salesman]) flMap[r.salesman] = { hp: 0, ins: 0, prov: 0, scrn: 0 };
+                const cat = r.category.toUpperCase();
+                if (cat.includes('DEVICE / HP')) flMap[r.salesman].hp += r.qty;
+                if (cat.includes('INSURANCE')) flMap[r.salesman].ins += r.qty;
+                if (cat.includes('PROVIDER')) flMap[r.salesman].prov += r.qty;
+                if (cat.includes('SCREEN PROTECTOR')) flMap[r.salesman].scrn += r.qty;
+            });
+            const fls = Object.entries(flMap);
+            const topIns = [...fls].sort((a,b) => b[1].ins - a[1].ins)[0];
+            const topProv = [...fls].sort((a,b) => b[1].prov - a[1].prov)[0];
+            const topScrn = [...fls].sort((a,b) => b[1].scrn - a[1].scrn)[0];
+            document.getElementById('addon-highlights').innerHTML = `
+                <div class="bg-white dark:bg-slate-900 p-2 rounded-lg border border-slate-200 dark:border-slate-700">
+                    <div class="text-slate-400 text-[10px]">Top Insurance</div>
+                    <div class="font-bold text-slate-800 dark:text-white truncate">${topIns ? topIns[0] : '-'}</div>
+                    <div class="text-rose-500 font-semibold">${topIns ? topIns[1].ins + ' unit' : '0 unit'}</div>
+                </div>
+                <div class="bg-white dark:bg-slate-900 p-2 rounded-lg border border-slate-200 dark:border-slate-700">
+                    <div class="text-slate-400 text-[10px]">Top Provider</div>
+                    <div class="font-bold text-slate-800 dark:text-white truncate">${topProv && topProv[1].prov > 0 ? topProv[0] : '-'}</div>
+                    <div class="text-indigo-500 font-semibold">${topProv ? topProv[1].prov + ' unit' : '0 unit'}</div>
+                </div>
+                <div class="bg-white dark:bg-slate-900 p-2 rounded-lg border border-slate-200 dark:border-slate-700">
+                    <div class="text-slate-400 text-[10px]">Top Screen</div>
+                    <div class="font-bold text-slate-800 dark:text-white truncate">${topScrn ? topScrn[0] : '-'}</div>
+                    <div class="text-emerald-500 font-semibold">${topScrn ? topScrn[1].scrn + ' unit' : '0 unit'}</div>
+                </div>`;
+        }
+
+        function getFLStats(targetFL, hariData, totalHariBulan) {
+            const map = {};
+            filteredData.forEach(r => {
+                if (!map[r.salesman]) map[r.salesman] = { name: r.salesman, net: 0, hp: 0, ins: 0, prov: 0, scrn: 0 };
+                map[r.salesman].net += r.net;
+                const cat = r.category.toUpperCase();
+                if (cat.includes('DEVICE / HP')) map[r.salesman].hp += r.qty;
+                if (cat.includes('INSURANCE')) map[r.salesman].ins += r.qty;
+                if (cat.includes('PROVIDER')) map[r.salesman].prov += r.qty;
+                if (cat.includes('SCREEN PROTECTOR')) map[r.salesman].scrn += r.qty;
+            });
+            return Object.values(map).map(f => ({
+                ...f,
+                target: targetFL,
+                gap: f.net - targetFL,
+                ach: targetFL > 0 ? (f.net / targetFL) * 100 : 0,
+                est: (f.net / hariData) * totalHariBulan,
+                estAch: targetFL > 0 ? (((f.net / hariData) * totalHariBulan) / targetFL) * 100 : 0,
+                arIns: f.hp > 0 ? (f.ins / f.hp) * 100 : 0,
+                arScrn: f.hp > 0 ? (f.scrn / f.hp) * 100 : 0,
+                arProv: f.hp > 0 ? (f.prov / f.hp) * 100 : 0
+            })).sort((a, b) => b.net - a.net);
+        }
+
+        function renderFLTable(targetFL, hariData, totalHariBulan) {
+            const flStats = getFLStats(targetFL, hariData, totalHariBulan);
+            const tbody = document.getElementById('tbody-fl');
+            if (!flStats.length) {
+                tbody.innerHTML = `<tr><td colspan="13" class="py-6 text-center text-slate-400">Tidak ada data untuk filter saat ini.</td></tr>`;
+                return flStats;
+            }
+            tbody.innerHTML = flStats.map((f, idx) => `
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+                    <td class="py-3 px-4 font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                        <span class="w-5 h-5 rounded-full bg-blibli/10 text-blibli text-[10px] flex items-center justify-center font-extrabold">${idx + 1}</span>
+                        ${f.name}
+                    </td>
+                    <td class="py-3 px-3 text-right text-slate-500">${fmtRp(f.target)}</td>
+                    <td class="py-3 px-3 text-right font-bold text-slate-900 dark:text-white">${fmtRp(f.net)}</td>
+                    <td class="py-3 px-3 text-center"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${getAchBadge(f.ach)}">${fmtPct(f.ach)}</span></td>
+                    <td class="py-3 px-3 text-right text-teal-600 dark:text-teal-400 font-semibold">${fmtRp(f.est)}</td>
+                    <td class="py-3 px-3 text-center"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${getAchBadge(f.estAch)}">${fmtPct(f.estAch)}</span></td>
+                    <td class="py-3 px-2 text-center">${f.hp}</td>
+                    <td class="py-3 px-2 text-center font-semibold text-rose-500">${f.ins}</td>
+                    <td class="py-3 px-2 text-center font-semibold text-emerald-500">${f.scrn}</td>
+                    <td class="py-3 px-2 text-center font-semibold text-indigo-500">${f.prov}</td>
+                    <td class="py-3 px-2 text-center font-bold text-slate-700 dark:text-slate-200">${fmtPct(f.arIns)}</td>
+                    <td class="py-3 px-2 text-center font-bold text-slate-700 dark:text-slate-200">${fmtPct(f.arScrn)}</td>
+                    <td class="py-3 px-4 text-center font-bold text-slate-700 dark:text-slate-200">${fmtPct(f.arProv)}</td>
+                </tr>`).join('');
+            return flStats;
+        }
+
+        function renderTopDevices() {
+            const container = document.getElementById('top-devices-container');
+            const badge = document.getElementById('badge-top-devices-count');
+            const deviceRows = filteredData.filter(r => (r.category || '').toUpperCase().includes('DEVICE'));
+            const map = {};
+            deviceRows.forEach(r => {
+                const name = (r.product || 'Tanpa Nama').trim();
+                if (!map[name]) map[name] = { name, brand: r.brand || '-', category: r.category || '-', qty: 0, net: 0 };
+                map[name].qty += r.qty;
+                map[name].net += r.net;
+            });
+            const sorted = Object.values(map).sort((a, b) => (b.qty - a.qty) || (b.net - a.net)).slice(0, 5);
+            badge.textContent = `${sorted.length} Device`;
+            if (!sorted.length) {
+                container.innerHTML = `<div class="py-6 text-center text-xs text-slate-400">Tidak ada produk kategori DEVICE pada data saat ini.</div>`;
+                return;
+            }
+            const maxQty = sorted[0].qty || 1;
+            const rankStyles = [
+                'bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300 border-amber-300 dark:border-amber-700',
+                'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600',
+                'bg-orange-100 text-orange-700 dark:bg-orange-900/50 dark:text-orange-300 border-orange-300 dark:border-orange-700',
+                'bg-sky-50 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300 border-sky-200 dark:border-sky-800',
+                'bg-sky-50 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300 border-sky-200 dark:border-sky-800'
+            ];
+            container.innerHTML = sorted.map((d, idx) => {
+                const pct = Math.min(100, Math.round((d.qty / maxQty) * 100));
+                return `
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/70 transition hover:border-blibli/40">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-7 h-7 rounded-lg border text-xs font-extrabold flex items-center justify-center shrink-0 ${rankStyles[idx] || rankStyles[4]}">#${idx + 1}</span>
+                            <div class="min-w-0">
+                                <div class="text-xs sm:text-sm font-bold text-slate-800 dark:text-white truncate">${d.name}</div>
+                                <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                                    <span class="px-1.5 py-0.5 rounded bg-blibli/10 text-blibli text-[10px] font-bold uppercase">${d.brand}</span>
+                                    <span class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-[10px] font-medium">${d.category}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-right shrink-0 ml-auto">
+                            <span class="inline-block px-2.5 py-0.5 rounded-full bg-navy dark:bg-blibli text-white text-xs font-extrabold">${d.qty} unit</span>
+                            <div class="text-[11px] font-semibold text-slate-600 dark:text-slate-300 mt-0.5">${fmtRp(d.net)}</div>
+                        </div>
+                    </div>
+                    <div class="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-blibli to-teal-400 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderCharts(targetToko, targetFL, hariData, totalHariBulan) {
+            if (targetToko === undefined) {
+                targetToko = Math.max(0, parseFloat(document.getElementById('input-target-toko').value) || 0);
+                hariData = Math.max(1, parseFloat(document.getElementById('input-hari-data').value) || 1);
+                const sisaHari = Math.max(0, parseFloat(document.getElementById('input-sisa-hari').value) || 0);
+                const totalFL = Math.max(1, parseFloat(document.getElementById('input-total-fl').value) || 1);
+                targetFL = targetToko / totalFL;
+                totalHariBulan = hariData + sisaHari;
+            }
+            const colors = getChartColors();
+
+            const brandTargets = TARGET_GROUPS.map(g => ((targetPorsi[g] || 0) / 100 * targetToko) / 1e6);
+            const brandActuals = TARGET_GROUPS.map(g => filteredData.filter(r => r.targetGroup === g).reduce((a, r) => a + r.net, 0) / 1e6);
+            if (chartBrand) chartBrand.destroy();
+            chartBrand = new Chart(document.getElementById('chart-brand'), {
+                type: 'bar',
+                data: {
+                    labels: TARGET_GROUPS,
+                    datasets: [
+                        { label: 'Target (Jt)', data: brandTargets, backgroundColor: colors.targetBar, borderRadius: 4 },
+                        { label: 'Actual (Jt)', data: brandActuals, backgroundColor: colors.actualBar, borderRadius: 4 }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    layout: { padding: { top: 20 } },
+                    plugins: {
+                        legend: { labels: { color: colors.text, font: { family: 'Inter', size: 11 } } },
+                        tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: Rp ${ctx.parsed.y.toFixed(1)} Jt` } },
+                        datalabels: {
+                            anchor: 'end', align: 'top', offset: 2,
+                            color: colors.labelColor,
+                            font: { family: 'Inter', size: 9, weight: '700' },
+                            formatter: v => fmtJtShort(v)
+                        }
+                    },
+                    scales: {
+                        x: { ticks: { color: colors.text, font: { size: 10 } }, grid: { display: false } },
+                        y: { ticks: { color: colors.text, font: { size: 10 }, callback: v => `${v}Jt` }, grid: { color: colors.grid } }
+                    }
+                }
+            });
+
+            const dateMap = {};
+            filteredData.forEach(r => { if (r.date) dateMap[r.date] = (dateMap[r.date] || 0) + r.net; });
+            const sortedDates = Object.keys(dateMap).sort();
+            const dailyVals = sortedDates.map(d => dateMap[d] / 1e6);
+            if (chartDaily) chartDaily.destroy();
+            chartDaily = new Chart(document.getElementById('chart-daily'), {
+                type: 'line',
+                data: {
+                    labels: sortedDates.map(d => d.substring(5)),
+                    datasets: [{
+                        label: 'Net Sales (Jt)', data: dailyVals,
+                        borderColor: '#14b8a6', backgroundColor: 'rgba(20, 184, 166, 0.15)',
+                        fill: true, tension: 0.35, pointBackgroundColor: '#14b8a6', pointRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    layout: { padding: { top: 22, right: 10 } },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { callbacks: { label: ctx => `Net Sales: Rp ${ctx.parsed.y.toFixed(2)} Jt` } },
+                        datalabels: {
+                            anchor: 'end', align: 'top', offset: 4,
+                            color: '#0d9488',
+                            font: { family: 'Inter', size: 10, weight: '700' },
+                            formatter: v => fmtJtShort(v)
+                        }
+                    },
+                    scales: {
+                        x: { ticks: { color: colors.text, font: { size: 10 } }, grid: { display: false } },
+                        y: { ticks: { color: colors.text, font: { size: 10 }, callback: v => `${v}Jt` }, grid: { color: colors.grid } }
+                    }
+                }
+            });
+
+            const flStats = getFLStats(targetFL, hariData, totalHariBulan);
+            if (chartFL) chartFL.destroy();
+            chartFL = new Chart(document.getElementById('chart-fl'), {
+                type: 'bar',
+                data: {
+                    labels: flStats.map(f => f.name),
+                    datasets: [
+                        { label: 'Target FL (Jt)', data: flStats.map(f => f.target / 1e6), backgroundColor: colors.targetBar, borderRadius: 5 },
+                        { label: 'Actual (Jt)', data: flStats.map(f => f.net / 1e6), backgroundColor: colors.actualBar, borderRadius: 5 },
+                        { label: 'Estimasi Bln (Jt)', data: flStats.map(f => f.est / 1e6), backgroundColor: colors.estBar, borderRadius: 5 }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    layout: { padding: { top: 22 } },
+                    plugins: {
+                        legend: { labels: { color: colors.text, font: { family: 'Inter', size: 11 } } },
+                        tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: Rp ${ctx.parsed.y.toFixed(2)} Jt` } },
+                        datalabels: {
+                            anchor: 'end', align: 'top', offset: 2,
+                            color: colors.labelColor,
+                            font: { family: 'Inter', size: 9, weight: '700' },
+                            formatter: v => fmtJtShort(v)
+                        }
+                    },
+                    scales: {
+                        x: { ticks: { color: colors.text, font: { size: 11, weight: '600' } }, grid: { display: false } },
+                        y: { ticks: { color: colors.text, font: { size: 10 }, callback: v => `${v}Jt` }, grid: { color: colors.grid } }
+                    }
+                }
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            if (window.innerWidth < 768) {
+                setViewMode('mobile');
+            } else {
+                setViewMode('desktop');
+            }
+            loadSampleData();
+        });
+    </script>
 </body>
 </html>
-```
+
