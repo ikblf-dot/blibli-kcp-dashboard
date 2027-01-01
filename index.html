@@ -162,7 +162,7 @@
                         </p>
                     </div>
                     <div class="flex items-center gap-2">
-                        <span id="traffic-status" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">Menunggu URL</span>
+                        <span id="traffic-status" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">Menunggu sync</span>
                         <button type="button" onclick="loadTrafficData(true)" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-blibli hover:bg-blibliDark text-white text-xs font-semibold transition cursor-pointer">
                             <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
                             <span>Refresh</span>
@@ -649,8 +649,7 @@
             Chart.register(ChartDataLabels);
         }
 
-        // GANTI DENGAN URL WEB APP /exec DARI GOOGLE APPS SCRIPT KAMU
-        const TRAFFIC_API_URL = "PASTE_URL_WEB_APP_DISINI";
+        const TRAFFIC_API_URL = "https://script.google.com/macros/s/AKfycbxagg9ib-bcAc8MW2ICKjHaw0htIrfMMQki5Im0W8uoukWbiicmZyIVkjMYtrFTNvGk/exec";
 
         let rawData = [];
         let filteredData = [];
