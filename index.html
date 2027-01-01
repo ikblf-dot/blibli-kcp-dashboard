@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard Blibli Store - Karawang Central Plaza</title>
-    <meta name="description" content="Dashboard performa penjualan, target dinamis, estimasi akhir bulan, dan attach rate Blibli Store Karawang Central Plaza.">
+    <meta name="description" content="Dashboard performa penjualan, target dinamis, kalender Januari 2027, estimasi akhir bulan, dan attach rate Blibli Store Karawang Central Plaza.">
     <meta name="theme-color" content="#0F172A">
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -171,7 +171,7 @@
                 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
                     <div class="bg-amber-50/70 dark:bg-slate-800/80 border border-amber-200 dark:border-amber-700/50 rounded-xl p-3">
                         <label class="block text-[11px] font-semibold text-amber-800 dark:text-amber-400 uppercase mb-1">Total Target Toko (Rp)</label>
-                        <input type="number" id="input-target-toko" value="400000000" step="1000000" onchange="recalculateAll()" oninput="recalculateAll()"
+                        <input type="number" id="input-target-toko" value="2200000000" step="1000000" onchange="recalculateAll()" oninput="recalculateAll()"
                             class="w-full bg-white dark:bg-slate-900 border border-amber-300 dark:border-amber-600/50 rounded-lg px-2.5 py-1.5 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blibli">
                     </div>
                     <div class="bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl p-3">
@@ -179,7 +179,7 @@
                             <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase">Hari Berjalan</label>
                             <span id="badge-auto-hari" class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">AUTO</span>
                         </div>
-                        <input type="number" id="input-hari-data" value="4" min="1" onchange="onManualDateEdit()" oninput="onManualDateEdit()"
+                        <input type="number" id="input-hari-data" value="1" min="1" onchange="onManualDateEdit()" oninput="onManualDateEdit()"
                             class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-1.5 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blibli">
                         <p id="auto-hari-note" class="text-[10px] text-slate-400 dark:text-slate-500 mt-1 truncate">Auto dari data</p>
                     </div>
@@ -188,7 +188,7 @@
                             <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase">Sisa Hari</label>
                             <span id="badge-auto-sisa" class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-sky-100 text-sky-700 dark:bg-sky-900/50 dark:text-sky-300">AUTO</span>
                         </div>
-                        <input type="number" id="input-sisa-hari" value="3" min="0" onchange="onManualDateEdit()" oninput="onManualDateEdit()"
+                        <input type="number" id="input-sisa-hari" value="30" min="0" onchange="onManualDateEdit()" oninput="onManualDateEdit()"
                             class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-1.5 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blibli">
                         <p id="auto-sisa-note" class="text-[10px] text-slate-400 dark:text-slate-500 mt-1 truncate">Sisa akhir bulan</p>
                     </div>
@@ -199,7 +199,75 @@
                     </div>
                     <div class="col-span-2 sm:col-span-1 bg-blibli/10 dark:bg-blibli/20 border border-blibli/30 rounded-xl p-3 flex flex-col justify-between">
                         <span class="block text-[11px] font-semibold text-blibli uppercase mb-1">Target per FL (Auto)</span>
-                        <div class="text-sm sm:text-base font-extrabold text-blibliDark dark:text-sky-300 truncate" id="display-target-fl">Rp 100.000.000</div>
+                        <div class="text-sm sm:text-base font-extrabold text-blibliDark dark:text-sky-300 truncate" id="display-target-fl">Rp 550.000.000</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Kalender Target Berbobot Januari 2027 + Actual Sales -->
+            <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 dark:border-slate-800 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-sm sm:text-base font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                            <i data-lucide="calendar-days" class="w-4 h-4 text-blibli"></i>
+                            Kalender Target Berbobot & Actual — Januari 2027
+                        </h2>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                            Bobot Weekday 1,0x • Weekend 1,5x • Libur Nasional (1 & 5 Jan) 1,8x. Klik tanggal untuk input/override Actual manual.
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button onclick="resetCalendarOverrides()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 transition cursor-pointer">
+                            Reset Override Tanggal
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Ringkasan Kalender -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                        <div class="text-[10px] font-semibold uppercase text-slate-400">Target Hari Ini (1 Jan)</div>
+                        <div id="cal-today-target" class="text-sm font-extrabold text-slate-900 dark:text-white mt-0.5">Rp 0</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                        <div class="text-[10px] font-semibold uppercase text-slate-400">Actual Terpetakan Jan</div>
+                        <div id="cal-total-actual" class="text-sm font-extrabold text-blibli mt-0.5">Rp 0</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                        <div class="text-[10px] font-semibold uppercase text-slate-400">Kumulatif Target s/d Hari Ini</div>
+                        <div id="cal-cum-target" class="text-sm font-extrabold text-slate-900 dark:text-white mt-0.5">Rp 0</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                        <div class="text-[10px] font-semibold uppercase text-slate-400">Gap Kalender</div>
+                        <div id="cal-gap" class="text-sm font-extrabold text-amber-600 dark:text-amber-400 mt-0.5">Rp 0</div>
+                    </div>
+                </div>
+
+                <!-- Grid Senin - Minggu -->
+                <div class="overflow-x-auto">
+                    <div class="min-w-[680px]">
+                        <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5">
+                            <div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div class="text-sky-600 dark:text-sky-400">Sab</div><div class="text-rose-600 dark:text-rose-400">Min</div>
+                        </div>
+                        <div id="jan-calendar-grid" class="grid grid-cols-7 gap-1.5"></div>
+                    </div>
+                </div>
+
+                <!-- Panel Input Actual per Tanggal Terpilih -->
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="text-xs">
+                        <span class="font-bold text-slate-800 dark:text-white" id="cal-selected-label">Tanggal terpilih: 2027-01-01</span>
+                        <span class="text-slate-500 dark:text-slate-400 ml-2" id="cal-selected-meta">Target: Rp 0 • Sumber: POS/Sample</span>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <input type="number" id="cal-override-input" placeholder="Actual (Rp)" step="1000000"
+                            class="w-44 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blibli">
+                        <button onclick="saveCalendarOverride()" class="px-3 py-1.5 rounded-lg bg-blibli hover:bg-blibliDark text-white text-xs font-semibold transition cursor-pointer">
+                            Simpan Actual
+                        </button>
+                        <button onclick="clearSelectedCalendarOverride()" class="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-xs font-semibold transition cursor-pointer">
+                            Pakai Data POS
+                        </button>
                     </div>
                 </div>
             </section>
@@ -469,7 +537,6 @@
         background: #f8fafc; color: #0f172a; padding: 28px;
         font-family: 'Inter', Arial, sans-serif; border-radius: 24px;
     ">
-        <!-- Header -->
         <div style="background: #0f172a; color: #ffffff; padding: 22px 24px; border-radius: 18px; border-bottom: 4px solid #0095da; margin-bottom: 18px;">
             <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;">
                 <div>
@@ -483,7 +550,6 @@
             </div>
         </div>
 
-        <!-- Store KPI Summary -->
         <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px;">
             <div style="background: #ffffff; border: 1px solid #e2e8f0; border-left: 5px solid #0095da; border-radius: 14px; padding: 14px 16px;">
                 <div style="font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase;">Actual Net Sales</div>
@@ -502,7 +568,6 @@
             </div>
         </div>
 
-        <!-- Attach Rate Strip -->
         <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px;">
             <div style="background: #fff1f2; border: 1px solid #fecdd3; border-radius: 12px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;">
                 <div>
@@ -527,7 +592,6 @@
             </div>
         </div>
 
-        <!-- FL Section -->
         <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 16px 18px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                 <div style="font-size: 15px; font-weight: 800; color: #0f172a;">Peringkat & Pencapaian FL</div>
@@ -536,7 +600,6 @@
             <div id="poster-fl-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
         </div>
 
-        <!-- Footer -->
         <div style="margin-top: 14px; display: flex; justify-content: space-between; font-size: 11px; color: #64748b; padding: 0 4px;">
             <span id="poster-generated">Dibuat: -</span>
             <span>Blibli Store KCP Dashboard</span>
@@ -559,6 +622,18 @@
         let targetPorsi = { ...DEFAULT_PORSI };
         const TARGET_GROUPS = Object.keys(DEFAULT_PORSI);
 
+        // Kalender Januari 2027 (Bobot 1.0x / 1.5x / 1.8x)
+        const JAN_2027_HOLIDAYS = new Set(['2027-01-01', '2027-01-05']);
+        const CALENDAR_STORAGE_KEY = 'blibli_kcp_jan2027_overrides_v1';
+        let calendarOverrides = {};
+        let selectedCalendarIso = '2027-01-01';
+
+        try {
+            calendarOverrides = JSON.parse(localStorage.getItem(CALENDAR_STORAGE_KEY) || '{}') || {};
+        } catch (e) {
+            calendarOverrides = {};
+        }
+
         let chartBrand = null;
         let chartDaily = null;
         let chartFL = null;
@@ -567,6 +642,13 @@
             const val = Math.round(num || 0);
             const sign = val < 0 ? '-' : '';
             return sign + 'Rp ' + Math.abs(val).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        };
+        const fmtCompact = (num) => {
+            const abs = Math.abs(num || 0);
+            const sign = (num || 0) < 0 ? '-' : '';
+            if (abs >= 1e9) return sign + (abs / 1e9).toFixed(2).replace('.', ',') + 'M';
+            if (abs >= 1e6) return sign + (abs / 1e6).toFixed(1).replace('.', ',') + 'Jt';
+            return fmtRp(num);
         };
         const fmtPct = (num) => (num || 0).toFixed(1).replace('.', ',') + '%';
         const fmtJtShort = (val) => {
@@ -659,6 +741,148 @@
             return str.substring(0, 10);
         }
 
+        function buildJan2027Schedule(monthlyTarget) {
+            const rows = [];
+            let totalWeight = 0;
+            for (let d = 1; d <= 31; d++) {
+                const iso = `2027-01-${String(d).padStart(2, '0')}`;
+                const dow = new Date(iso + 'T00:00:00').getDay(); // 0=Min, 6=Sab
+                let type = 'weekday', label = 'Weekday', weight = 1.0;
+                if (JAN_2027_HOLIDAYS.has(iso)) { type = 'holiday'; label = 'Libur'; weight = 1.8; }
+                else if (dow === 0 || dow === 6) { type = 'weekend'; label = 'Weekend'; weight = 1.5; }
+                totalWeight += weight;
+                rows.push({ day: d, iso, dow, type, label, weight });
+            }
+            const unitVal = monthlyTarget / totalWeight;
+            let cumTarget = 0;
+            return rows.map(r => {
+                const target = r.weight * unitVal;
+                cumTarget += target;
+                return { ...r, target, cumTarget };
+            });
+        }
+
+        function renderCalendarJan2027(monthlyTarget, hariBerjalan) {
+            const grid = document.getElementById('jan-calendar-grid');
+            if (!grid) return;
+
+            const schedule = buildJan2027Schedule(monthlyTarget);
+            const posByDate = {};
+            filteredData.forEach(r => {
+                if (r.date && r.date.startsWith('2027-01-')) {
+                    posByDate[r.date] = (posByDate[r.date] || 0) + r.net;
+                }
+            });
+
+            // 1 Jan 2027 = Jumat -> offset Senin = 4 kotak kosong
+            const leadingEmpty = 4;
+            let html = '';
+            for (let i = 0; i < leadingEmpty; i++) {
+                html += `<div class="h-20 rounded-xl bg-slate-50/50 dark:bg-slate-900/40 border border-dashed border-slate-200 dark:border-slate-800"></div>`;
+            }
+
+            let totalJanActual = 0;
+            let cumTargetToCurrent = 0;
+            let cumActualToCurrent = 0;
+            const currentDay = Math.min(31, Math.max(1, hariBerjalan));
+
+            schedule.forEach(r => {
+                const hasOverride = Object.prototype.hasOwnProperty.call(calendarOverrides, r.iso);
+                const actual = hasOverride ? Number(calendarOverrides[r.iso]) || 0 : (posByDate[r.iso] || 0);
+                totalJanActual += actual;
+                if (r.day <= currentDay) {
+                    cumTargetToCurrent = r.cumTarget;
+                    cumActualToCurrent += actual;
+                }
+
+                const pct = r.target > 0 ? (actual / r.target) * 100 : 0;
+                const isSelected = r.iso === selectedCalendarIso;
+                const badgeStyle = r.type === 'holiday'
+                    ? 'bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300'
+                    : (r.type === 'weekend'
+                        ? 'bg-sky-100 text-sky-700 dark:bg-sky-900/50 dark:text-sky-300'
+                        : 'bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300');
+
+                const actualColor = actual === 0
+                    ? 'text-slate-400'
+                    : (pct >= 100 ? 'text-emerald-600 dark:text-emerald-400' : (pct >= 80 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400'));
+
+                html += `
+                    <button type="button" onclick="selectCalendarDate('${r.iso}')"
+                        class="text-left h-20 rounded-xl p-1.5 border transition cursor-pointer flex flex-col justify-between ${
+                            isSelected
+                                ? 'border-blibli ring-2 ring-blibli/40 bg-blibli/5 dark:bg-blibli/15'
+                                : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 hover:border-blibli/60'
+                        }">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-xs font-extrabold text-slate-900 dark:text-white">${r.day}</span>
+                            <span class="text-[9px] font-bold px-1 rounded ${badgeStyle}">${r.label}</span>
+                        </div>
+                        <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate">T: ${fmtCompact(r.target)}</div>
+                        <div class="text-[10px] font-extrabold truncate ${actualColor}">
+                            A: ${fmtCompact(actual)}${hasOverride ? '*' : ''}
+                        </div>
+                    </button>
+                `;
+            });
+
+            grid.innerHTML = html;
+
+            const todayRow = schedule.find(r => r.iso === selectedCalendarIso) || schedule[0];
+            const todayOverride = Object.prototype.hasOwnProperty.call(calendarOverrides, todayRow.iso);
+            const todayActual = todayOverride ? Number(calendarOverrides[todayRow.iso]) || 0 : (posByDate[todayRow.iso] || 0);
+            const gap = cumActualToCurrent - cumTargetToCurrent;
+
+            document.getElementById('cal-today-target').textContent = fmtRp(schedule[currentDay - 1].target);
+            document.getElementById('cal-total-actual').textContent = fmtRp(totalJanActual);
+            document.getElementById('cal-cum-target').textContent = fmtRp(cumTargetToCurrent);
+            const gapEl = document.getElementById('cal-gap');
+            gapEl.textContent = (gap >= 0 ? '+' : '') + fmtRp(gap);
+            gapEl.className = `text-sm font-extrabold mt-0.5 ${gap >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
+
+            document.getElementById('cal-selected-label').textContent = `Tanggal terpilih: ${todayRow.iso} (${todayRow.label} ${todayRow.weight}x)`;
+            document.getElementById('cal-selected-meta').textContent = `Target: ${fmtRp(todayRow.target)} • Actual: ${fmtRp(todayActual)} (${todayOverride ? 'Manual Override' : 'POS/Sample'})`;
+        }
+
+        function selectCalendarDate(iso) {
+            selectedCalendarIso = iso;
+            const input = document.getElementById('cal-override-input');
+            if (Object.prototype.hasOwnProperty.call(calendarOverrides, iso)) {
+                input.value = calendarOverrides[iso];
+            } else {
+                input.value = '';
+            }
+            recalculateAll();
+        }
+
+        function saveCalendarOverride() {
+            const val = parseFloat(document.getElementById('cal-override-input').value);
+            if (isNaN(val) || val < 0) {
+                showToast('Masukkan angka actual (>= 0) terlebih dahulu.', 'error');
+                return;
+            }
+            calendarOverrides[selectedCalendarIso] = val;
+            localStorage.setItem(CALENDAR_STORAGE_KEY, JSON.stringify(calendarOverrides));
+            showToast(`Actual ${selectedCalendarIso} disimpan (${fmtRp(val)}).`, 'success');
+            recalculateAll();
+        }
+
+        function clearSelectedCalendarOverride() {
+            delete calendarOverrides[selectedCalendarIso];
+            localStorage.setItem(CALENDAR_STORAGE_KEY, JSON.stringify(calendarOverrides));
+            document.getElementById('cal-override-input').value = '';
+            showToast(`Override ${selectedCalendarIso} dihapus, kembali ke data POS.`, 'info');
+            recalculateAll();
+        }
+
+        function resetCalendarOverrides() {
+            calendarOverrides = {};
+            localStorage.removeItem(CALENDAR_STORAGE_KEY);
+            document.getElementById('cal-override-input').value = '';
+            showToast('Semua override tanggal kalender direset.', 'info');
+            recalculateAll();
+        }
+
         const dropZone = document.getElementById('drop-zone');
         ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(evt => {
             dropZone.addEventListener(evt, e => { e.preventDefault(); e.stopPropagation(); }, false);
@@ -717,42 +941,21 @@
 
         function loadSampleData() {
             const sample = [
-                { date: '2026-12-25', orderNo: 'ORD-001', brand: 'APPLE', category: 'DEVICE / HP', product: 'iPhone 16 Pro 256GB', qty: 2, unitPrice: 22000000, net: 44000000, salesman: 'INE ROSANA' },
-                { date: '2026-12-25', orderNo: 'ORD-001', brand: 'BLIBLI', category: 'INS / INSURANCE', product: 'Blibli Care 12 Bln', qty: 2, unitPrice: 525000, net: 1050000, salesman: 'INE ROSANA' },
-                { date: '2026-12-25', orderNo: 'ORD-001', brand: 'NILLKIN', category: 'ACC / SCREEN PROTECTOR', product: 'Tempered Glass H+Pro', qty: 2, unitPrice: 189000, net: 378000, salesman: 'INE ROSANA' },
-                { date: '2026-12-26', orderNo: 'ORD-002', brand: 'APPLE', category: 'DEVICE / HP', product: 'iPhone 15 128GB', qty: 1, unitPrice: 14500000, net: 14500000, salesman: 'INE ROSANA' },
-                { date: '2026-12-26', orderNo: 'ORD-002', brand: 'EVOLT', category: 'ACC / CASE', product: 'Evolt Magsafe Case', qty: 3, unitPrice: 199000, net: 597000, salesman: 'INE ROSANA' },
-                { date: '2026-12-27', orderNo: 'ORD-003', brand: 'INFINIX', category: 'DEVICE / HP', product: 'Infinix Note 40 Pro', qty: 1, unitPrice: 2660000, net: 2660000, salesman: 'INE ROSANA' },
-                { date: '2026-12-25', orderNo: 'ORD-004', brand: 'APPLE', category: 'DEVICE / HP', product: 'iPhone 16 Pro Max 256GB', qty: 1, unitPrice: 24999000, net: 24999000, salesman: 'SOPIYAN AMANDA' },
-                { date: '2026-12-25', orderNo: 'ORD-004', brand: 'BLIBLI', category: 'INS / INSURANCE', product: 'Blibli Care 12 Bln', qty: 2, unitPrice: 549000, net: 1098000, salesman: 'SOPIYAN AMANDA' },
-                { date: '2026-12-25', orderNo: 'ORD-004', brand: 'APPLE', category: 'ACC / ADAPTER', product: '20W USB-C Power Adapter', qty: 2, unitPrice: 399000, net: 798000, salesman: 'SOPIYAN AMANDA' },
-                { date: '2026-12-26', orderNo: 'ORD-005', brand: 'APPLE', category: 'DEVICE / HP', product: 'iPhone 16 128GB', qty: 1, unitPrice: 16999000, net: 16999000, salesman: 'SOPIYAN AMANDA' },
-                { date: '2026-12-26', orderNo: 'ORD-005', brand: 'TELKOMSEL', category: 'PROVIDER / POSTPAID', product: 'Halo+ 12 Bulan Bundling', qty: 1, unitPrice: 591164, net: 591164, salesman: 'SOPIYAN AMANDA' },
-                { date: '2026-12-27', orderNo: 'ORD-006', brand: 'APPLE', category: 'DEVICE / TABLET', product: 'iPad Air M2 128GB', qty: 1, unitPrice: 10999836, net: 10999836, salesman: 'SOPIYAN AMANDA' },
-                { date: '2026-12-28', orderNo: 'ORD-007', brand: 'SAMSUNG', category: 'ACC / WATCH', product: 'Galaxy Fit 3', qty: 3, unitPrice: 799000, net: 2397000, salesman: 'SOPIYAN AMANDA' },
-                { date: '2026-12-28', orderNo: 'ORD-008', brand: 'REDIGO', category: 'ACC / SCREEN PROTECTOR', product: 'Redigo Hydrogel Clear', qty: 2, unitPrice: 179500, net: 359000, salesman: 'SOPIYAN AMANDA' },
-                { date: '2026-12-26', orderNo: 'ORD-009', brand: 'APPLE', category: 'DEVICE / HP', product: 'iPhone 16 Pro 128GB', qty: 1, unitPrice: 19999000, net: 19999000, salesman: 'PUTRI DINATA' },
-                { date: '2026-12-26', orderNo: 'ORD-009', brand: 'BLIBLI', category: 'INS / INSURANCE', product: 'Blibli Care 12 Bln', qty: 2, unitPrice: 519000, net: 1038000, salesman: 'PUTRI DINATA' },
-                { date: '2026-12-27', orderNo: 'ORD-010', brand: 'APPLE', category: 'DEVICE / WATCH', product: 'Apple Watch Series 10', qty: 2, unitPrice: 6873500, net: 13747000, salesman: 'PUTRI DINATA' },
-                { date: '2026-12-27', orderNo: 'ORD-011', brand: 'SAMSUNG', category: 'DEVICE / HP', product: 'Galaxy S24 FE 256GB', qty: 1, unitPrice: 9999000, net: 9999000, salesman: 'PUTRI DINATA' },
-                { date: '2026-12-28', orderNo: 'ORD-012', brand: 'APPLE', category: 'ACC / CASE', product: 'Silicone Case Magsafe', qty: 2, unitPrice: 749000, net: 1498000, salesman: 'PUTRI DINATA' },
-                { date: '2026-12-28', orderNo: 'ORD-013', brand: 'NILLKIN', category: 'ACC / SCREEN PROTECTOR', product: 'Screen Protector Pro', qty: 1, unitPrice: 208000, net: 208000, salesman: 'PUTRI DINATA' },
-                { date: '2026-12-28', orderNo: 'ORD-013', brand: 'EVOLT', category: 'ACC / CABLE', product: 'USB-C Braided Cable', qty: 5, unitPrice: 116000, net: 580000, salesman: 'PUTRI DINATA' },
-                { date: '2026-12-26', orderNo: 'ORD-014', brand: 'APPLE', category: 'ACC / AUDIO', product: 'AirPods 4', qty: 2, unitPrice: 2499000, net: 4998000, salesman: 'ADITYA HERMAWAN' },
-                { date: '2026-12-27', orderNo: 'ORD-014', brand: 'SAMSUNG', category: 'DEVICE / HP', product: 'Galaxy A35 5G', qty: 1, unitPrice: 1249000, net: 1249000, salesman: 'ADITYA HERMAWAN' },
-                { date: '2026-12-27', orderNo: 'ORD-014', brand: 'INFINIX', category: 'DEVICE / HP', product: 'Infinix Hot 50 Pro', qty: 1, unitPrice: 489000, net: 489000, salesman: 'ADITYA HERMAWAN' },
-                { date: '2026-12-28', orderNo: 'ORD-015', brand: 'BLIBLI', category: 'INS / INSURANCE', product: 'Blibli Care 12 Bln', qty: 1, unitPrice: 508000, net: 508000, salesman: 'ADITYA HERMAWAN' },
-                { date: '2026-12-28', orderNo: 'ORD-015', brand: 'APPLE', category: 'DEVICE / HP', product: 'iPhone SE Refurb', qty: 1, unitPrice: 2000000, net: 2000000, salesman: 'ADITYA HERMAWAN' },
-                { date: '2026-12-28', orderNo: 'ORD-015', brand: 'EVOLT', category: 'ACC / ADAPTER', product: 'Evolt GaN 30W', qty: 3, unitPrice: 151333, net: 454000, salesman: 'ADITYA HERMAWAN' },
+                { date: '2027-01-01', orderNo: 'ORD-001', brand: 'APPLE', category: 'DEVICE / HP', product: 'iPhone 16 Pro 256GB', qty: 2, unitPrice: 22000000, net: 44000000, salesman: 'INE ROSANA' },
+                { date: '2027-01-01', orderNo: 'ORD-001', brand: 'BLIBLI', category: 'INS / INSURANCE', product: 'Blibli Care 12 Bln', qty: 2, unitPrice: 525000, net: 1050000, salesman: 'INE ROSANA' },
+                { date: '2027-01-01', orderNo: 'ORD-001', brand: 'NILLKIN', category: 'ACC / SCREEN PROTECTOR', product: 'Tempered Glass H+Pro', qty: 2, unitPrice: 189000, net: 378000, salesman: 'INE ROSANA' },
+                { date: '2027-01-01', orderNo: 'ORD-004', brand: 'APPLE', category: 'DEVICE / HP', product: 'iPhone 16 Pro Max 256GB', qty: 1, unitPrice: 24999000, net: 24999000, salesman: 'SOPIYAN AMANDA' },
+                { date: '2027-01-01', orderNo: 'ORD-009', brand: 'APPLE', category: 'DEVICE / HP', product: 'iPhone 16 Pro 128GB', qty: 1, unitPrice: 19999000, net: 19999000, salesman: 'PUTRI DINATA' },
+                { date: '2027-01-01', orderNo: 'ORD-014', brand: 'APPLE', category: 'ACC / AUDIO', product: 'AirPods 4', qty: 2, unitPrice: 2499000, net: 4998000, salesman: 'ADITYA HERMAWAN' },
             ];
             rawData = sample.map(r => ({ ...r, targetGroup: mapTargetGroup(r.category, r.brand) }));
-            onDataLoaded('Sample Data (25 – 28 Des 2026)');
+            onDataLoaded('Sample Data (1 Jan 2027)');
             showToast('Sample Data Blibli Store KCP berhasil dimuat!', 'success');
         }
 
         function onDataLoaded(sourceName) {
             document.getElementById('data-status-title').textContent = `Aktif: ${sourceName}`;
-            document.getElementById('data-status-desc').textContent = 'Semua KPI, tabel, dan grafik telah diperbarui secara otomatis.';
+            document.getElementById('data-status-desc').textContent = 'Semua KPI, kalender, tabel, dan grafik telah diperbarui secara otomatis.';
             document.getElementById('badge-rows').textContent = `${rawData.length} baris`;
             const uniqueDates = [...new Set(rawData.map(r => r.date).filter(Boolean))].sort();
             const uniqueFL = [...new Set(rawData.map(r => r.salesman).filter(Boolean))].sort();
@@ -793,7 +996,7 @@
         function applyAutoDates(showNotification = false) {
             const mode = document.getElementById('auto-date-mode').value;
             const uniqueDates = [...new Set(rawData.map(r => r.date).filter(Boolean))].sort();
-            let hariBerjalan = 1, sisaHari = 0, noteHari = '', noteSisa = '';
+            let hariBerjalan = 1, sisaHari = 30, noteHari = '', noteSisa = '';
             if (mode === 'today' || uniqueDates.length === 0) {
                 const now = new Date();
                 const totalDays = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
@@ -873,6 +1076,8 @@
             const totalHariBulan = hariData + sisaHari;
 
             document.getElementById('display-target-fl').textContent = fmtRp(targetFL);
+
+            renderCalendarJan2027(targetToko, hariData);
 
             const actualNet = filteredData.reduce((acc, r) => acc + r.net, 0);
             const totalQty = filteredData.reduce((acc, r) => acc + r.qty, 0);
@@ -1376,4 +1581,3 @@
     </script>
 </body>
 </html>
-
