@@ -305,15 +305,29 @@
                     </div>
                 </section>
 
-                <!-- Top 5 Devices -->
-                <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 dark:border-slate-800">
-                    <div class="flex items-center justify-between gap-2 mb-3">
-                        <h3 class="text-sm font-bold flex items-center gap-2">
-                            <i data-lucide="trophy" class="w-4 h-4 text-amber-500"></i> Top 5 Product Device by Quantity (HP, Tablet, Laptop)
-                        </h3>
-                        <span id="badge-top-devices-count" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-blibli/10 text-blibli">0 Device</span>
+                <!-- Top 5 Device by Qty & Value -->
+                <section class="resp-grid-tables grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <!-- Top 5 by Qty -->
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 dark:border-slate-800">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <h3 class="text-sm font-bold flex items-center gap-2">
+                                <i data-lucide="trophy" class="w-4 h-4 text-amber-500"></i> Top 5 Device by Qty
+                            </h3>
+                            <span id="badge-top-devices-qty-count" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-blibli/10 text-blibli">0 Device</span>
+                        </div>
+                        <div id="top-devices-qty-container" class="space-y-2.5"></div>
                     </div>
-                    <div id="top-devices-container" class="space-y-2.5"></div>
+
+                    <!-- Top 5 by Value -->
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 dark:border-slate-800">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <h3 class="text-sm font-bold flex items-center gap-2">
+                                <i data-lucide="banknote" class="w-4 h-4 text-emerald-500"></i> Top 5 Device by Value
+                            </h3>
+                            <span id="badge-top-devices-val-count" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">0 Device</span>
+                        </div>
+                        <div id="top-devices-val-container" class="space-y-2.5"></div>
+                    </div>
                 </section>
             </div>
 
@@ -1030,10 +1044,49 @@
                 if (!map[k]) map[k] = { name: k, brand: r.brand, sub: getDeviceSubType(r.category), qty: 0, net: 0 };
                 map[k].qty += r.qty; map[k].net += r.net;
             });
-            const sorted = Object.values(map).sort((a, b) => b.qty - a.qty).slice(0, 5);
-            document.getElementById('badge-top-devices-count').textContent = `${sorted.length} Device`;
-            const maxQ = sorted[0]?.qty || 1;
-            document.getElementById('top-devices-container').innerHTML = sorted.length ? sorted.map((d, i) => `<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border"><div class="flex justify-between items-center gap-2 mb-1.5"><div><span class="font-extrabold text-xs">#${i+1} ${d.name}</span><div class="text-[10px] text-blibli font-bold uppercase">${d.brand} • ${d.sub}</div></div><div class="text-right"><span class="px-2 py-0.5 rounded-full bg-navy text-white text-[11px] font-bold">${d.qty} unit</span><div class="text-[11px] font-semibold mt-0.5">${fmtRp(d.net)}</div></div></div><div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-blibli rounded-full" style="width:${Math.round(d.qty/maxQ*100)}%"></div></div></div>`).join('') : '<div class="text-xs text-slate-400">Belum ada data device.</div>';
+            const allDevices = Object.values(map);
+
+            // Top 5 by Qty
+            const byQty = [...allDevices].sort((a, b) => (b.qty - a.qty) || (b.net - a.net)).slice(0, 5);
+            const maxQ = byQty[0]?.qty || 1;
+            document.getElementById('badge-top-devices-qty-count').textContent = `${byQty.length} Device`;
+            document.getElementById('top-devices-qty-container').innerHTML = byQty.length ? byQty.map((d, i) => `
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+                    <div class="flex justify-between items-center gap-2 mb-1.5">
+                        <div class="min-w-0">
+                            <span class="font-extrabold text-xs block truncate">#${i+1} ${d.name}</span>
+                            <div class="text-[10px] text-blibli font-bold uppercase">${d.brand} • ${d.sub}</div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <span class="px-2 py-0.5 rounded-full bg-navy text-white text-[11px] font-bold">${d.qty} unit</span>
+                            <div class="text-[11px] font-semibold text-slate-600 dark:text-slate-300 mt-0.5">${fmtRp(d.net)}</div>
+                        </div>
+                    </div>
+                    <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                        <div class="h-full bg-blibli rounded-full" style="width:${Math.round((d.qty / maxQ) * 100)}%"></div>
+                    </div>
+                </div>`).join('') : '<div class="text-xs text-slate-400">Belum ada data device.</div>';
+
+            // Top 5 by Value
+            const byVal = [...allDevices].sort((a, b) => (b.net - a.net) || (b.qty - a.qty)).slice(0, 5);
+            const maxV = byVal[0]?.net || 1;
+            document.getElementById('badge-top-devices-val-count').textContent = `${byVal.length} Device`;
+            document.getElementById('top-devices-val-container').innerHTML = byVal.length ? byVal.map((d, i) => `
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+                    <div class="flex justify-between items-center gap-2 mb-1.5">
+                        <div class="min-w-0">
+                            <span class="font-extrabold text-xs block truncate">#${i+1} ${d.name}</span>
+                            <div class="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold uppercase">${d.brand} • ${d.sub}</div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold">${fmtCompact(d.net)}</span>
+                            <div class="text-[11px] font-semibold text-slate-600 dark:text-slate-300 mt-0.5">${d.qty} unit • ${fmtRp(d.net)}</div>
+                        </div>
+                    </div>
+                    <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                        <div class="h-full bg-emerald-500 rounded-full" style="width:${Math.round((d.net / maxV) * 100)}%"></div>
+                    </div>
+                </div>`).join('') : '<div class="text-xs text-slate-400">Belum ada data device.</div>';
         }
 
         function renderCharts() {
