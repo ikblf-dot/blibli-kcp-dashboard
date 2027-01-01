@@ -149,6 +149,61 @@
                 </div>
             </div>
 
+            <!-- Kartu Traffic Konsumen (Google Form -> Apps Script Real-Time) -->
+            <section id="traffic-card" class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 dark:border-slate-800 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-sm sm:text-base font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                            <i data-lucide="users" class="w-4 h-4 text-blibli"></i>
+                            Traffic Konsumen: Walk-in vs Janjian (Live Form)
+                        </h2>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                            Sinkron otomatis dari Google Form / Sheets • Nama, No WA & Email tidak dikirim ke dashboard.
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="traffic-status" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">Menunggu URL</span>
+                        <button type="button" onclick="loadTrafficData(true)" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-blibli hover:bg-blibliDark text-white text-xs font-semibold transition cursor-pointer">
+                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                            <span>Refresh</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="rounded-xl p-3.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+                        <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase">Walk-in</div>
+                        <div id="val-walkin" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5">-</div>
+                        <div id="rev-walkin" class="text-xs font-bold text-blibli mt-1">Rp 0</div>
+                    </div>
+                    <div class="rounded-xl p-3.5 bg-teal-50/70 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800/60">
+                        <div class="text-[11px] font-semibold text-teal-700 dark:text-teal-300 uppercase">Janjian</div>
+                        <div id="val-janjian" class="text-2xl font-extrabold text-teal-800 dark:text-teal-200 mt-0.5">-</div>
+                        <div id="rev-janjian" class="text-xs font-bold text-teal-600 dark:text-teal-400 mt-1">Rp 0</div>
+                    </div>
+                    <div class="rounded-xl p-3.5 bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60">
+                        <div class="text-[11px] font-semibold text-indigo-700 dark:text-indigo-300 uppercase">Total Form Value</div>
+                        <div id="val-total-traffic" class="text-2xl font-extrabold text-indigo-800 dark:text-indigo-200 mt-0.5">-</div>
+                        <div id="rev-total-traffic" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 mt-1">Rp 0</div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                    <div class="rounded-xl border border-slate-200 dark:border-slate-800 p-3 bg-slate-50/60 dark:bg-slate-800/40">
+                        <div class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400 mb-2">Rincian per FL</div>
+                        <div id="traffic-fl-list" class="divide-y divide-slate-200/70 dark:divide-slate-700/70 text-xs">
+                            <div class="py-2 text-slate-400">Belum ada data form.</div>
+                        </div>
+                    </div>
+                    <div class="rounded-xl border border-slate-200 dark:border-slate-800 p-3 bg-slate-50/60 dark:bg-slate-800/40">
+                        <div class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400 mb-2">Rincian per Brand</div>
+                        <div id="traffic-brand-list" class="divide-y divide-slate-200/70 dark:divide-slate-700/70 text-xs">
+                            <div class="py-2 text-slate-400">Belum ada data brand.</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
             <!-- Panel Kontrol Target Dinamis -->
             <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 dark:border-slate-800">
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
@@ -594,6 +649,9 @@
             Chart.register(ChartDataLabels);
         }
 
+        // GANTI DENGAN URL WEB APP /exec DARI GOOGLE APPS SCRIPT KAMU
+        const TRAFFIC_API_URL = "PASTE_URL_WEB_APP_DISINI";
+
         let rawData = [];
         let filteredData = [];
 
@@ -648,6 +706,60 @@
                 el.style.transform = 'translateY(10px)';
                 setTimeout(() => el.remove(), 300);
             }, 3500);
+        }
+
+        async function loadTrafficData(notify = false) {
+            const statusEl = document.getElementById('traffic-status');
+            if (!TRAFFIC_API_URL || TRAFFIC_API_URL.includes('PASTE_URL_WEB_APP_DISINI')) {
+                statusEl.textContent = 'URL belum diisi';
+                return;
+            }
+            try {
+                statusEl.textContent = 'Syncing...';
+                const res = await fetch(`${TRAFFIC_API_URL}?t=${Date.now()}`, { cache: 'no-store' });
+                const data = await res.json();
+
+                document.getElementById('val-walkin').innerText = data.walkIn ?? 0;
+                document.getElementById('rev-walkin').innerText = fmtRp(data.walkInValue || 0);
+
+                document.getElementById('val-janjian').innerText = data.janjian ?? 0;
+                document.getElementById('rev-janjian').innerText = fmtRp(data.janjianValue || 0);
+
+                document.getElementById('val-total-traffic').innerText = data.total ?? 0;
+                document.getElementById('rev-total-traffic').innerText = fmtRp(data.totalValue || 0);
+
+                const flEntries = Object.entries(data.perFL || {})
+                    .sort((a, b) => (b[1].totalValue || 0) - (a[1].totalValue || 0));
+                document.getElementById('traffic-fl-list').innerHTML = flEntries.length
+                    ? flEntries.map(([fl, d]) => `
+                        <div class="flex items-center justify-between py-1.5 gap-2">
+                            <span class="font-semibold text-slate-800 dark:text-slate-100 truncate">${fl} <span class="text-slate-400 font-normal">(W:${d.walkIn || 0} / J:${d.janjian || 0})</span></span>
+                            <span class="font-bold text-blibli shrink-0">${fmtRp(d.totalValue || 0)}</span>
+                        </div>
+                    `).join('')
+                    : `<div class="py-2 text-slate-400">Belum ada data FL.</div>`;
+
+                const brandEntries = Object.entries(data.perBrand || {})
+                    .sort((a, b) => (b[1].totalValue || 0) - (a[1].totalValue || 0));
+                document.getElementById('traffic-brand-list').innerHTML = brandEntries.length
+                    ? brandEntries.map(([brand, d]) => `
+                        <div class="flex items-center justify-between py-1.5 gap-2">
+                            <span class="font-semibold text-slate-800 dark:text-slate-100 truncate">${brand} <span class="text-slate-400 font-normal">(W:${d.walkIn || 0} / J:${d.janjian || 0})</span></span>
+                            <span class="font-bold text-teal-600 dark:text-teal-400 shrink-0">${fmtRp(d.totalValue || 0)}</span>
+                        </div>
+                    `).join('')
+                    : `<div class="py-2 text-slate-400">Belum ada data brand.</div>`;
+
+                const jam = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                statusEl.textContent = `Live • ${jam}`;
+                statusEl.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300';
+                if (notify) showToast('Traffic konsumen berhasil disinkronkan!', 'success');
+            } catch (err) {
+                console.error('Gagal load traffic:', err);
+                statusEl.textContent = 'Gagal sync';
+                statusEl.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300';
+                if (notify) showToast('Gagal mengambil data traffic dari Apps Script.', 'error');
+            }
         }
 
         function setViewMode(mode) {
@@ -721,7 +833,7 @@
             let totalWeight = 0;
             for (let d = 1; d <= 31; d++) {
                 const iso = `2027-01-${String(d).padStart(2, '0')}`;
-                const dow = new Date(iso + 'T00:00:00').getDay(); // 0=Min, 6=Sab
+                const dow = new Date(iso + 'T00:00:00').getDay();
                 let type = 'weekday', label = 'Weekday', weight = 1.0;
                 if (JAN_2027_HOLIDAYS.has(iso)) { type = 'holiday'; label = 'Libur'; weight = 1.8; }
                 else if (dow === 0 || dow === 6) { type = 'weekend'; label = 'Weekend'; weight = 1.5; }
@@ -749,7 +861,6 @@
                 }
             });
 
-            // 1 Jan 2027 = Jumat -> offset Senin = 4 kotak kosong
             const leadingEmpty = 4;
             let html = '';
             for (let i = 0; i < leadingEmpty; i++) {
@@ -1516,6 +1627,11 @@
                 setViewMode('desktop');
             }
             loadSampleData();
+            loadTrafficData(false);
+            setInterval(() => loadTrafficData(false), 60000);
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) loadTrafficData(false);
+            });
         });
     </script>
 </body>
