@@ -533,7 +533,7 @@
     </div>
 
     <!-- Offscreen Poster Card for PNG Export -->
-    <div id="png-poster-card" style="position:fixed;left:-9999px;top:0;width:760px;background:#f8fafc;color:#0f172a;padding:28px;font-family:'Inter',Arial,sans-serif;border-radius:24px;">
+    <div id="png-poster-card" style="position:fixed;left:-9999px;top:0;width:820px;background:#f8fafc;color:#0f172a;padding:28px;font-family:'Inter',Arial,sans-serif;border-radius:24px;">
         <div style="background:#0f172a;color:#fff;padding:22px 24px;border-radius:18px;border-bottom:4px solid #0095da;margin-bottom:18px;">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
                 <div>
@@ -565,28 +565,28 @@
         </div>
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px;">
             <div style="background:#fff1f2;border:1px solid #fecdd3;border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;">
-                <div><div style="font-size:11px;font-weight:700;color:#be123c;">Insurance</div><div id="poster-qty-ins" style="font-size:11px;color:#881337;">0 unit</div></div>
+                <div><div style="font-size:11px;font-weight:700;color:#be123c;">Insurance (min. 40%)</div><div id="poster-qty-ins" style="font-size:11px;color:#881337;">0 unit</div></div>
                 <div id="poster-ar-ins" style="font-size:18px;font-weight:800;color:#e11d48;">0,0%</div>
             </div>
             <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;">
-                <div><div style="font-size:11px;font-weight:700;color:#047857;">Screen</div><div id="poster-qty-scrn" style="font-size:11px;color:#064e3b;">0 unit</div></div>
+                <div><div style="font-size:11px;font-weight:700;color:#047857;">Screen (min. 70%)</div><div id="poster-qty-scrn" style="font-size:11px;color:#064e3b;">0 unit</div></div>
                 <div id="poster-ar-scrn" style="font-size:18px;font-weight:800;color:#059669;">0,0%</div>
             </div>
             <div style="background:#eef2ff;border:1px solid #c7d2fe;border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;">
-                <div><div style="font-size:11px;font-weight:700;color:#4338ca;">Provider</div><div id="poster-qty-prov" style="font-size:11px;color:#312e81;">0 unit</div></div>
+                <div><div style="font-size:11px;font-weight:700;color:#4338ca;">Provider (min. 25%)</div><div id="poster-qty-prov" style="font-size:11px;color:#312e81;">0 unit</div></div>
                 <div id="poster-ar-prov" style="font-size:18px;font-weight:800;color:#4f46e5;">0,0%</div>
             </div>
         </div>
         <div style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:16px 18px;">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-                <div style="font-size:15px;font-weight:800;">Peringkat & Pencapaian FL</div>
+                <div style="font-size:15px;font-weight:800;">Peringkat & Pencapaian FL (Detail)</div>
                 <div id="poster-fl-meta" style="font-size:11px;font-weight:600;color:#64748b;">Target/FL: Rp 0</div>
             </div>
             <div id="poster-fl-list" style="display:flex;flex-direction:column;gap:10px;"></div>
         </div>
         <div style="margin-top:14px;display:flex;justify-content:space-between;font-size:11px;color:#64748b;">
             <span id="poster-generated">Dibuat: -</span>
-            <span>Blibli Store KCP Dashboard</span>
+            <span>Blibli Store KCP Dashboard • Basis AR: HP+Tab+Lap</span>
         </div>
     </div>
 
@@ -1147,8 +1147,50 @@
             document.getElementById('poster-qty-ins').textContent = `${ctx.qtyIns} unit`; document.getElementById('poster-ar-ins').textContent = fmtPct(ctx.arIns);
             document.getElementById('poster-qty-scrn').textContent = `${ctx.qtyScrn} unit`; document.getElementById('poster-ar-scrn').textContent = fmtPct(ctx.arScrn);
             document.getElementById('poster-qty-prov').textContent = `${ctx.qtyProv} unit`; document.getElementById('poster-ar-prov').textContent = fmtPct(ctx.arProv);
-            document.getElementById('poster-fl-meta').textContent = `Target/FL: ${fmtRp(ctx.targetFL)}`;
-            document.getElementById('poster-fl-list').innerHTML = ctx.flStats.map((f, i) => `<div style="border:1px solid #e2e8f0;border-radius:12px;padding:10px 14px;background:#f8fafc;display:flex;justify-content:space-between;align-items:center;"><div><b>#${i+1} ${f.name}</b><div style="font-size:11px;color:#64748b;">Actual ${fmtRp(f.net)} • AR INS ${fmtPct(f.arIns)} • SCRN ${fmtPct(f.arScrn)}</div></div><div style="font-weight:800;color:#0095da;">Ach ${fmtPct(f.ach)}</div></div>`).join('');
+            document.getElementById('poster-fl-meta').textContent = `Target/FL: ${fmtRp(ctx.targetFL)} • ${ctx.flStats.length} FL`;
+
+            const arPill = (label, val, min) => {
+                const ok = val >= min;
+                const bg = ok ? '#dcfce7' : '#fee2e2';
+                const fg = ok ? '#15803d' : '#b91c1c';
+                return `<span style="background:${bg};color:${fg};padding:2px 7px;border-radius:999px;font-size:10px;font-weight:700;">${label} ${fmtPct(val)}</span>`;
+            };
+
+            document.getElementById('poster-fl-list').innerHTML = ctx.flStats.map((f, i) => {
+                const barPct = Math.min(100, Math.max(0, f.ach || 0));
+                const gapSign = f.gap >= 0 ? '+' : '';
+                const gapColor = f.gap >= 0 ? '#15803d' : '#b91c1c';
+                return `
+                    <div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;background:#f8fafc;">
+                        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+                            <div>
+                                <div style="font-size:13px;font-weight:800;color:#0f172a;">#${i + 1} ${f.name}</div>
+                                <div style="font-size:11px;color:#475569;margin-top:2px;">
+                                    Actual <b>${fmtRp(f.net)}</b> • Gap <span style="color:${gapColor};font-weight:700;">${gapSign}${fmtCompact(f.gap)}</span> • Est <b>${fmtCompact(f.est)}</b> (${fmtPct(f.estAch)})
+                                </div>
+                            </div>
+                            <div style="text-align:right;flex-shrink:0;">
+                                <div style="font-size:15px;font-weight:800;color:#0095da;">Ach ${fmtPct(f.ach)}</div>
+                                <div style="font-size:10px;color:#64748b;">Target ${fmtCompact(f.target)}</div>
+                            </div>
+                        </div>
+                        <div style="width:100%;height:6px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin:8px 0;">
+                            <div style="width:${barPct}%;height:100%;background:#0095da;border-radius:999px;"></div>
+                        </div>
+                        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font-size:10px;color:#334155;">
+                            <div>
+                                <b>DEV ${f.dev}</b> (${f.hp} HP • ${f.tab} Tab • ${f.lap} Lap) &nbsp;|&nbsp;
+                                Unit Add-on: INS <b>${f.ins}</b> • SCRN <b>${f.scrn}</b> • PROV <b>${f.prov}</b>
+                            </div>
+                            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                                ${arPill('INS', f.arIns, 40)}
+                                ${arPill('SCRN', f.arScrn, 70)}
+                                ${arPill('PROV', f.arProv, 25)}
+                            </div>
+                        </div>
+                    </div>`;
+            }).join('');
+
             document.getElementById('poster-generated').textContent = `Dibuat: ${new Date().toLocaleString('id-ID')}`;
         }
 
